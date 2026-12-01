@@ -1,25 +1,12 @@
 {
-  "short_name": "Yifang Wang",
-  "name": "Yifang Wang's Homepage",
+  "short_name": "Funding the Frontier",
+  "name": "Funding the Frontier: Visualising the impacts of science and science funding",
   "icons": [
-    {
-      "src": "favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
-    },
-    {
-      "src": "favicon.png",
-      "type": "image/png",
-      "sizes": "192x192"
-    },
-    {
-      "src": "favicon.png",
-      "type": "image/png",
-      "sizes": "512x512"
-    }
+    { "src": "favicon.ico", "sizes": "64x64 32x32 24x24 16x16", "type": "image/x-icon" },
+    { "src": "favicon.png", "type": "image/png", "sizes": "192x192" }
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#000000",
+  "theme_color": "#0b2233",
   "background_color": "#ffffff"
 }

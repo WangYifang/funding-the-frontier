@@ -1,415 +1,219 @@
-import React, { useState, useEffect, useRef } from 'react';
-import './App.scss';
-// import 'antd/dist/antd.css';
-// import "antd/dist/antd.min.css";
-import 'antd/dist/reset.css';
-// import 'mdb-react-ui-kit/dist/css/mdb.min.css';
-// import "@fortawesome/fontawesome-free/css/all.min.css";
+import React from 'react';
 
-import { textContent } from './types/data.global';
-import _ from 'lodash';
-// import styled from "styled-components";
-import cvUrl from './assets/images/1-about/ap__cv__2026Fall_AP_FSU_yifang_wang.pdf'
+/* ------------------------------------------------------------------ */
+/* Content. Edit these constants to update the page.                   */
+/* An empty URL hides the matching button.                             */
+/* ------------------------------------------------------------------ */
 
-import { Link } from 'react-router-dom';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { Routes, Route } from 'react-router-dom';
+const SHORT_TITLE = 'Funding the Frontier';
+const PAPER_TITLE = 'Visualising the impacts of science and science funding';
+const VENUE = 'Nature Human Behaviour';
+const VENUE_STATUS = '(Forthcoming)';
 
-import { ConfigProvider } from 'antd';
-import { theme as antdTheme } from 'antd';
-// import PaletteBar from './theme/PaletteBar'; // the palette debug bar, hidden for the live site
-import { usePalette } from './theme/PaletteContext';
-import { MenuProps } from 'antd';
-import { Layout, Anchor, theme } from 'antd';
-import { Row, Col } from 'antd';
-import { Spin, Divider } from 'antd';
+const PAPER_URL = ''; // link to the published paper or preprint
+const SYSTEM_URL = 'https://fundingthefrontier.com';
+const REPO_URL = ''; // code & data repository, once released
 
+const AUTHORS = [
+  'Yifang Wang',
+  'Yifan Qian',
+  'Xiaoyu Qi',
+  'Yian Yin',
+  'Shengqi Dang',
+  'Ziqing Qian',
+  'Benjamin F. Jones',
+  'Nan Cao',
+  'Dashun Wang',
+];
 
-import {
-  FilePdfFilled,
-  MenuOutlined,
-  CloseOutlined
-} from '@ant-design/icons';
+const STATS: { value: string; label: string }[] = [
+  { value: '4.6M', label: 'grants' },
+  { value: '51M', label: 'papers' },
+  { value: '94M', label: 'patents' },
+  { value: '685K', label: 'clinical trials' },
+  { value: '10M', label: 'policy documents' },
+  { value: '6M', label: 'news articles' },
+];
 
-import HomePage from './components/HomePage';
-import DataArtPage from './components/DataArtPage';
-import LifePage from './components/LifePage';
-import WhalesLabPage from './components/WhalesLabPage';
-import LabFooter, { LAB_PATHS } from './components/WhalesLabPage/LabFooter';
-import RecruitingPage from './components/HomePage/Recruiting';
+type MediaItem = { outlet: string; title: string; url: string; date?: string };
+const MEDIA: MediaItem[] = [
+  // { outlet: 'Outlet name', title: 'Article title', url: 'https://…', date: '2027' },
+];
 
-const { Header, Content } = Layout;
+/* ------------------------------------------------------------------ */
 
-function App() {
-  const { theme: palette } = usePalette();
+const NAV = [
+  { id: 'summary', label: 'Paper Summary' },
+  { id: 'data', label: 'Data & Code' },
+  { id: 'media', label: 'Media Coverage' },
+];
 
-  type MenuItem = Required<MenuProps>['items'][number]
-  function getItem(
-    label: React.ReactNode,
-    key: React.Key,
-    icon?: React.ReactNode,
-    children?: MenuItem[],
-    type?: 'group',
-  ): MenuItem {
-    return {
-      key,
-      icon,
-      children,
-      label,
-      type,
-    } as MenuItem;
-  }
-  const items: MenuItem[] = [
-    getItem('', 'sub1', <FilePdfFilled />, [
-      getItem('Option 1', '1'),
-      getItem('Option 2', '2'),
-      getItem('Option 3', '3'),
-      getItem('Option 4', '4'),
-    ]),
-    // getItem('Navigation Two', 'sub2', <FilePdfFilled />, [
-    //   getItem('Option 5', '5'),
-    //   getItem('Option 6', '6'),
-    //   getItem('Submenu', 'sub3', null, [getItem('Option 7', '7'), getItem('Option 8', '8')]),
-    // ]),
-    // getItem('Navigation Three', 'sub4', <FilePdfFilled />, [
-    //   getItem('Option 9', '9'),
-    //   getItem('Option 10', '10'),
-    //   getItem('Option 11', '11'),
-    //   getItem('Option 12', '12'),
-    // ]),
-  ]
+const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
-
-  const [isVisible, setIsVisible] = useState(false)
-  const toggleVisibility = () => {
-    setIsVisible(!isVisible);
-  }
-
-  // set height
-  const [headerHeight, setHeaderHeight] = useState('64px'); // Initial header height (a standard nav bar)
-  const [isHeaderCollapsed, setIsHeaderCollapsed] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 50) {
-        setHeaderHeight('56px'); // Height when scrolled down
-        setIsHeaderCollapsed(true);
-      } else {
-        setHeaderHeight('64px'); // Default height
-        setIsHeaderCollapsed(false);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-
-    // Clean up the event listener when the component is unmounted
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, []); // Empty dependency array means this effect runs once on mount and clean up on unmount
-
-
-  // handle page loading and navigation
-  const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
-  const location = useLocation();
-  useEffect(() => {
-    setLoading(false);
-    // Scroll to top when route changes
-    window.scrollTo(0, 0);
-  }, [location]);
-  const handleAnchorClick = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    link: { href: string; title: React.ReactNode }
-  ) => {
-    e.preventDefault();
-
-    if (link.href === cvUrl) {
-      // Open the CV in a new tab
-      window.open(link.href, '_blank', 'noopener,noreferrer');
-      return;
-    }
-
-    setLoading(true);
-
-    // Close mobile menu when navigating
-    if (isVisible) {
-      setIsVisible(false);
-    }
-
-    if (link.href.startsWith('/')) {
-      // If navigating to a different route, use `navigate`
-      navigate(link.href);
-    } else if (link.href.startsWith('#')) {
-      // If navigating within the current page (anchors)
-      const targetId = link.href.slice(1);
-      if (location.pathname !== '/') {
-        // If not on the home page, navigate to the root first
-        navigate('/');
-        setTimeout(() => {
-          const targetElement = document.getElementById(targetId);
-          if (targetElement) {
-            targetElement.scrollIntoView({ behavior: 'smooth' });
-          }
-        }, 100);
-      } else {
-        // If on the same page, scroll directly
-        const targetElement = document.getElementById(targetId);
-        if (targetElement) {
-          targetElement.scrollIntoView({ behavior: 'smooth' });
-        }
-      }
-    } else {
-      // External link or other link
-      window.location.href = link.href;
-    }
-
-    setLoading(false);
-  };
-
-
-  // mobile mode 菜单
-  const [isFolded, setIsFolded] = useState('none')
-  const [menuCollapseClassname, setMenuCollapseClassname] = useState('collapse-menu-div')
-  const handleFoldingNav = () => {
-    if (isFolded === 'none') {
-      setIsFolded('block')
-      setMenuCollapseClassname('collapse-menu-div active')
-    } else {
-      setIsFolded('none')
-      setMenuCollapseClassname('collapse-menu-div')
-    }
-  }
-  const handleCloseNav = () => {
-    if (isFolded === 'none') {
-      setIsFolded('block')
-      setMenuCollapseClassname('collapse-menu-div active')
-    } else {
-      setIsFolded('none')
-      setMenuCollapseClassname('collapse-menu-div')
-    }
-  }
-
+function HeroNetwork() {
+  // Decorative: one grant fanning out to the five kinds of downstream impact.
+  const outcomes = [
+    { y: 70, label: 'Publications' },
+    { y: 150, label: 'Patents' },
+    { y: 230, label: 'Clinical trials' },
+    { y: 310, label: 'Policy documents' },
+    { y: 390, label: 'News' },
+  ];
   return (
-    <ConfigProvider
-      theme={{
-        algorithm: palette.dark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
-        token: {
-          colorPrimary: palette.antd.primary, // https://ant.design/docs/react/customize-theme
-          colorSplit: palette.dark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(5, 5, 5, 0.06)',
-          colorText: palette.antd.text,
-          colorBgLayout: location.pathname === '/dataArtPage' ? 'var(--site-night, #000)' : palette.antd.bg, // Set background color based on route
-        },
-      }}
-    >
-      {/* <PaletteBar /> */}
-      <Layout style={{ backgroundColor: location.pathname === '/dataArtPage' ? 'var(--site-night, #000)' : 'var(--site-bg, #fff)' }}>
-        <Header
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            height: headerHeight,
-            backgroundColor: location.pathname === '/dataArtPage' ? 'var(--site-night-header, #1D1D1D)' : 'var(--site-header-bg)',
-            // the data-art gallery is dark, so its header keeps light text
-            ...(location.pathname === '/dataArtPage' ? { '--site-header-bg': 'var(--site-night-header, #1D1D1D)', '--site-header-ink': '#FFFFFF', '--site-header-accent': '#BEA060', '--site-header-hover': '#CEB888', '--site-header-rule': 'transparent' } as React.CSSProperties : {}),
-            color: location.pathname === '/dataArtPage' ? '#666' : '#3d3d3d'
-          }}
-          className={`header-div ${isHeaderCollapsed ? 'collapsed' : ''}`}
-        >
-          <Row justify="space-between" style={{width: '100%', paddingLeft: 13, paddingRight: 16}}>
-            <Col xs={20} sm={20} md={20} lg={8} className='left-div'>
-              <div className='text-container' onClick={() => navigate('/')}>
-                <div className='name'>YIFANG WANG</div>
-              </div>
-            </Col>
-            <Col xs={0} sm={0} md={0} lg={16} id='right-div' className='right-div'>
-              <div className='right-div-inside'>
-                <Anchor
-                  direction="horizontal"
-                  onClick={(e: React.MouseEvent<HTMLElement>, link: { href: string; title: React.ReactNode }) => handleAnchorClick(e as React.MouseEvent<HTMLAnchorElement>, link)}
-                  style={{color: 'var(--site-header-ink)'}}
-                  items={[
-                    {
-                      key: 'aboutPage',
-                      href: '#aboutPage',
-                      title: 'ABOUT',
-                    },
-                    // {
-                    //   key: 'newsPage',
-                    //   href: '#newsPage',
-                    //   title: 'NEWS',
-                    // },
-                    {
-                      key: 'researchPage',
-                      href: '#researchPage',
-                      title: 'RESEARCH',
-                    },
-                    {
-                      key: 'dataArtPage',
-                      href: '/dataArtPage',
-                      title: <Link to="/dataArtPage" target="_blank">
-                                DATA-DRIVEN ART
-                             </Link>,
-                      // href: '#dataArtPage',
-                      // title: 'DATA-DRIVEN ART',
-                    },
-                    {
-                      key: 'whalesLab',
-                      href: '/whalesLab',
-                      title: <Link to="/whalesLab">
-                                WHALES LAB
-                             </Link>,
-                    },
-                    {
-                      key: 'talkPage',
-                      href: '#talkPage',
-                      title: 'TALK',
-                    },
-                    {
-                      key: 'recruitingPage',
-                      href: '/recruitingPage',
-                      title: <Link to="/recruitingPage">
-                                WORK WITH ME
-                             </Link>,
-                    },
-                    // {
-                    //   key: 'experiencePage',
-                    //   href: '#experiencePage',
-                    //   title: 'EXPERIENCE',
-                    // },
-                    // {
-                    //   key: 'contactPage',
-                    //   href: '#contactPage',
-                    //   title: 'CONTACTS',
-                    // },
-                    // {
-                    //   key: 'lifePage',
-                    //   href: '/lifePage',
-                    //   title: <Link to="/lifePage">
-                    //             LIFE
-                    //          </Link>,
-                    //   // title: 'LIFE',
-                    //   // target: '_blank',
-                    // },
-                    // {
-                    //   key: 'CV',
-                    //   href: cvUrl,
-                    //   title: 'CV',
-                    // },
-                  ]}
-                />
-              </div>
-            </Col>
-            <Col xs={4} sm={4} md={4} lg={0} id='right-div-collapse' className='right-div-collapse' onClick={toggleVisibility}>
-              <div className='menu'>
-                <MenuOutlined style={{ color: 'var(--site-header-ink)' }} />
-              </div>
-            </Col>
-            <Col xs={24} sm={24} md={24} className={`right-div-collapse ${isVisible ? 'visible' : 'hidden'}`}>
-              <div className={`collapse-menu-div`}>
-                <Divider className='collapse-menu-div-unit' plain>
-                  <Link to="/#aboutPage" onClick={(e) => handleAnchorClick(e, { href: '#aboutPage', title: 'ABOUT' })} style={{ color: 'var(--site-header-ink)' }}>ABOUT</Link>
-                </Divider>
-                <Divider className='collapse-menu-div-unit' plain>
-                  <Link to="/#researchPage" onClick={(e) => handleAnchorClick(e, { href: '#researchPage', title: 'RESEARCH' })} style={{ color: 'var(--site-header-ink)' }}>RESEARCH</Link>
-                </Divider>
-                {/* <Divider className='collapse-menu-div-unit' plain>
-                  <Link to="/#newsPage" onClick={(e) => handleAnchorClick(e, { href: '#newsPage', title: 'NEWS' })} style={{ color: 'var(--site-header-ink)' }}>NEWS</Link>
-                </Divider> */}
-                <Divider className='collapse-menu-div-unit' plain>
-                  <Link to="/dataArtPage" target="_blank" style={{ color: 'var(--site-header-ink)' }}>DATA-DRIVEN ART</Link>
-                </Divider>
-                <Divider className='collapse-menu-div-unit' plain>
-                  <Link to="/whalesLab" onClick={(e) => handleAnchorClick(e, { href: '/whalesLab', title: 'WHALES LAB' })} style={{ color: 'var(--site-header-ink)' }}>WHALES LAB</Link>
-                </Divider>
-                <Divider className='collapse-menu-div-unit' plain>
-                  <Link to="/#talkPage" onClick={(e) => handleAnchorClick(e, { href: '#talkPage', title: 'TALK' })} style={{ color: 'var(--site-header-ink)' }}>TALK</Link>
-                </Divider>
-                <Divider className='collapse-menu-div-unit' plain>
-                  <Link to="/recruitingPage" onClick={(e) => handleAnchorClick(e, { href: '/recruitingPage', title: 'WORK WITH ME' })} style={{ color: 'var(--site-header-ink)' }}>WORK WITH ME</Link>
-                </Divider>
-                {/* <Divider className='collapse-menu-div-unit' plain>
-                  <Link to="/#contactPage" onClick={(e) => handleAnchorClick(e, { href: '#contactPage', title: 'CONTACTS' })} style={{ color: 'var(--site-header-ink)' }}>CONTACTS</Link>
-                </Divider> */}
-                {/* <Divider className='collapse-menu-div-unit' plain>
-                  <Link to="/lifePage" target="_blank" style={{ color: 'var(--site-header-ink)' }}>LIFE</Link>
-                </Divider> */}
-                {/* <Divider className='collapse-menu-div-unit' plain>
-                  <a href={cvUrl} target="_blank" style={{ color: 'var(--site-header-ink)' }}>CV</a>
-                </Divider> */}
-              </div>
-
-
-              {/* <div className={menuCollapseClassname}>
-                <div className='close-div collapse-menu-div-unit'>
-                  <div className='menu' onClick={handleCloseNav}>
-                    <CloseOutlined />
-                  </div>
-                </div>
-                <Divider className='collapse-menu-div-unit' plain><a href="#backgroundPage">BACKGROUND</a></Divider>
-                <Divider className='collapse-menu-div-unit' plain><a href="#innovationinsightsPage">INNOVATIONINSIGHTS</a></Divider>
-                <Divider className='collapse-menu-div-unit' plain><a href="#frameworkPage">FRAMEWORK</a></Divider>
-                <Divider className='collapse-menu-div-unit' plain><a href="#examplePage">EXAMPLE</a></Divider>
-                <Divider className='collapse-menu-div-unit' plain><a href="#aboutPage">TEAM</a></Divider>
-                <Divider className='collapse-menu-div-unit' plain><a href="#contactPage">MATERIAL</a></Divider>
-              </div> */}
-            </Col>
-          </Row>
-        </Header>
-        <Content >
-        {/* style={{ padding: '72px 88px' }}  */}
-          {loading ? (
-            <Spin
-              tip="Loading..."
-              style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}
-            />
-          ) : (
-            <Routes>
-              <Route
-                path="/"
-                element={
-                  // Your home page content including the anchor navigation
-                  <div className='research-page'>
-                    <div className='content-div'>
-                      <HomePage textContent={textContent} />
-                    </div>
-                  </div>
-                }
-              />
-              <Route path="/lifePage" element={
-                <div className='research-page'>
-                  <div className='content-div'>
-                    <LifePage />
-                  </div>
-                </div>
-              } />
-              <Route path="/dataArtPage" element={
-                <div className='data-art-page'>
-                  <div className='content-div'>
-                    <DataArtPage />
-                  </div>
-                </div>
-              } />
-              <Route path="/whalesLab" element={<WhalesLabPage />} />
-              {/* the old lab members URL now opens the WHALES Lab page */}
-              <Route path="/labMemberPage" element={<WhalesLabPage />} />
-              <Route path="/recruitingPage" element={<RecruitingPage />} />
-            </Routes>
-          )}
-          {/* <Routes>
-            <Route path="/" element={
-              // Your home page content including the anchor navigation
-              <HomePage textContent={textContent} />
-            } />
-            <Route path="/lifePage" element={<LifePage />} />
-          </Routes> */}
-        </Content>
-        {/* every page ends with the WHALES Lab footer; the WHALES Lab and Work with me pages render it inside their own page */}
-        {![...LAB_PATHS, '/recruitingPage'].includes(location.pathname) && <div className='whales-page site-foot'><LabFooter night={location.pathname === '/dataArtPage'} /></div>}
-      </Layout>
-    </ConfigProvider>
-  )
+    <svg className="hero-network" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      {outcomes.map((o, i) => (
+        <path
+          key={o.label}
+          d={`M 150 230 C 520 230, 680 ${o.y}, 1050 ${o.y}`}
+          className="flow"
+          style={{ animationDelay: `${i * 0.6}s` }}
+        />
+      ))}
+      <circle cx="150" cy="230" r="26" className="node grant" />
+      <text x="150" y="282" className="node-label" textAnchor="middle">Grants</text>
+      {outcomes.map((o) => (
+        <g key={o.label}>
+          <circle cx="1050" cy={o.y} r="11" className="node outcome" />
+          <text x="1072" y={o.y + 5} className="node-label">{o.label}</text>
+        </g>
+      ))}
+    </svg>
+  );
 }
 
+function Button({ href, icon, children, variant = 'light' }: {
+  href: string; icon: string; children: React.ReactNode; variant?: 'light' | 'outline';
+}) {
+  if (!href) return null;
+  const isAnchor = href.startsWith('#');
+  return (
+    <a className={`btn btn-${variant}`} href={href} {...(isAnchor ? {} : ext)}>
+      <span className="btn-icon" aria-hidden="true">{icon}</span>
+      {children}
+    </a>
+  );
+}
 
-export default App;
+export default function App() {
+  return (
+    <>
+      <nav className="topbar">
+        <a href="#top" className="brand">{SHORT_TITLE}</a>
+        <div className="links">
+          {NAV.map((n) => <a key={n.id} href={`#${n.id}`}>{n.label}</a>)}
+        </div>
+      </nav>
+
+      <header id="top" className="hero">
+        <HeroNetwork />
+        <div className="hero-inner">
+          <h1>{SHORT_TITLE}</h1>
+          <p className="subtitle">{PAPER_TITLE}</p>
+          <p className="venue"><em>{VENUE}</em> {VENUE_STATUS}</p>
+          <p className="authors">{AUTHORS.join(', ')}</p>
+          <div className="actions">
+            <Button href={PAPER_URL} icon="↗">Paper</Button>
+            <Button href={SYSTEM_URL} icon="◎">Explore the System</Button>
+            <Button href="#summary" icon="↓">Read More</Button>
+          </div>
+        </div>
+        <a className="scroll-cue" href="#summary" aria-label="Scroll to summary">↓</a>
+      </header>
+
+      <main>
+        <section id="summary" className="section light">
+          <div className="content">
+            <h2>Paper Summary</h2>
+            <p>
+              Science is widely seen as a public good, and public funding is one of its main engines. Yet
+              most evaluations of science funding stop at the papers that grants produce. They rarely follow
+              the research further, into the inventions, clinical studies, government policies, and news
+              stories that it goes on to shape. As funders allocate scarce resources across a complex research
+              landscape, they need transparent tools to see these broader impacts.
+            </p>
+            <p>
+              This paper presents <strong>Funding the Frontier (FtF)</strong>, a publicly accessible visual
+              analysis system that brings together the science of science and visual analytics. FtF links
+              research grants to their downstream outcomes, including scientific publications, patents, policy
+              documents, clinical trials, and newsfeeds, and describes them with a set of impact measures that
+              decision-makers without technical backgrounds can read at a glance.
+            </p>
+            <p>
+              Beyond describing historical patterns, FtF includes a predictive module that highlights grant
+              topics and investigators with strong potential for future impact. Coordinated views let users
+              move from a high-level overview of a funding portfolio down to individual topics, investigators,
+              and outcome records.
+            </p>
+            <p>
+              We illustrate the system with two case studies, one from the perspective of funders and one
+              examining two decades of grants in the visualization field, together with a quantitative
+              evaluation of the prediction model and interviews with experts. Their feedback suggests that FtF
+              meets the core analysis needs of funders, policymakers, university leaders, researchers, and
+              the public, and can support future work in the science of science.
+            </p>
+          </div>
+        </section>
+
+        <section id="data" className="section tinted">
+          <div className="content">
+            <h2 className="align-right">Data &amp; Code</h2>
+            <p>
+              FtF is built on a global data collection that connects research grants to the many places
+              where funded science surfaces. We focus on grants and outcome records from 2000 to 2021, the
+              period covered by all of the data sources.
+            </p>
+            <ul className="stats">
+              {STATS.map((s) => (
+                <li key={s.label}><span className="stat-value">{s.value}</span><span className="stat-label">{s.label}</span></li>
+              ))}
+            </ul>
+            <p>
+              <strong>Dimensions</strong> provides global grants, publications, patents, clinical trials, and
+              the citation links between them, along with information about principal investigators.{' '}
+              <strong>Overton</strong> provides global policy documents and the papers they cite.{' '}
+              <strong>Altmetric</strong> captures public engagement with science through news coverage.{' '}
+              <strong>SciSciNet</strong>, an open data lake for the science of science, adds paper- and
+              researcher-level metrics.
+            </p>
+            <p>
+              SciSciNet raw data is publicly available at{' '}
+              <a href="https://doi.org/10.6084/m9.figshare.c.6076908" {...ext}>doi.org/10.6084/m9.figshare.c.6076908</a>.
+              Researchers interested in the raw Dimensions and Altmetric data should contact Digital Science;
+              free access to Dimensions for non-commercial scientometric research can be requested at{' '}
+              <a href="https://www.dimensions.ai/scientometric-research/" {...ext}>dimensions.ai/scientometric-research</a>.
+              Overton data is available from Open Policy Ltd. The de-identified data and code needed to
+              reproduce the main plots {REPO_URL ? 'are freely available below.' : 'will be released with the publication.'}
+            </p>
+            <div className="actions left">
+              <Button href={REPO_URL} icon="⤓" variant="outline">Download Code &amp; Data</Button>
+              <Button href={SYSTEM_URL} icon="◎" variant="outline">Open fundingthefrontier.com</Button>
+            </div>
+          </div>
+        </section>
+
+        <section id="media" className="section dark">
+          <div className="content center">
+            <h2>Media Coverage</h2>
+            {MEDIA.length === 0 ? (
+              <p className="muted">Coming soon.</p>
+            ) : (
+              <ul className="media">
+                {MEDIA.map((m) => (
+                  <li key={m.url}>
+                    <a href={m.url} {...ext}>{m.title}</a>
+                    <span className="muted"> · {m.outlet}{m.date ? `, ${m.date}` : ''}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      </main>
+
+      <footer className="footer">
+        <p>This work is supported by the National Science Foundation (award 2404035).</p>
+        <p>© {new Date().getFullYear()} The Funding the Frontier team</p>
+      </footer>
+    </>
+  );
+}

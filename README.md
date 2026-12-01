@@ -1,22 +1,25 @@
-# Deploy to Github Pages
-https://github.com/gitname/react-gh-pages
+# Funding the Frontier — project page
 
-# Getting Started with Create React App
+Project page for the paper **"Visualising the impacts of science and science funding with Funding the Frontier"** (Nature Human Behaviour).
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+The live system is at https://fundingthefrontier.com.
 
-## Available Scripts
+## Develop
 
-In the project directory, you can run:
+```bash
+npm install
+npm start
+```
 
-### `npm start`
+## Edit content
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+All text, links and authors live in the constants at the top of `src/App.tsx`
+(`PAPER_URL`, `REPO_URL`, `MEDIA`, …). Leave a link empty and its button is hidden.
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## Deploy to GitHub Pages
 
-### `npm run deploy`
+```bash
+npm run deploy
+```
 
-Deploy the code to Github Pages
+This builds the site and publishes `build/` to the `gh-pages` branch of this repository.
