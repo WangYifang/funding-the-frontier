@@ -241,6 +241,17 @@ function Button({ href, children, variant, icon }: {
   );
 }
 
+function SectionHead({ n, title, lede, note }: { n: string; title: string; lede?: string; note?: string }) {
+  return (
+    <div className="split-head">
+      <p className="eyebrow">{n}</p>
+      <h2>{title}</h2>
+      {lede && <p className="lede">{lede}</p>}
+      {note && <p className="note">{note}</p>}
+    </div>
+  );
+}
+
 function CitationBlock() {
   const [copied, setCopied] = React.useState(false);
   const copy = () => {
@@ -316,100 +327,105 @@ export default function App() {
 
       <main>
         <section id="summary" className="section">
-          <div className="section-inner">
-            <p className="eyebrow">01</p>
-            <h2>Paper Summary</h2>
-            <p className="lede">{PAPER_TITLE}</p>
-            <p>
-              Understanding the impact of science and science funding is critical to ensuring that science
-              investments and policies align with societal needs. Existing research links science funding to
-              scientific publications but largely omits downstream uses of science and the myriad ways
-              scientific investments impact society. As funders allocate scarce resources across a complex
-              research landscape, transparent tools are needed for comprehensive assessment and visualization of
-              funding impact.
-            </p>
-            <p>
-              We present <em>Funding the Frontier</em> (FtF), a visual analysis system for researchers, funders,
-              policymakers, university leaders, and the public to analyze multidimensional impacts of funding and
-              make informed investment decisions. FtF links research grants to downstream impacts: publications,
-              patents, policy documents, clinical trials, and newsfeeds. It incorporates and illustrates diverse
-              impact metrics and predictive models characterizing historical patterns and forward-looking
-              signals. Feedback suggests FtF meets its target users&rsquo; primary analysis needs and has the
-              potential to support future work in the science of science. The system is publicly accessible
-              at <a href={SYSTEM_URL} {...ext}>fundingthefrontier.com</a>.
-            </p>
+          <div className="split">
+            <SectionHead n="01" title="Paper Summary" lede={PAPER_TITLE}
+              note="Abstract of the paper." />
+            <div className="split-body">
+              <p>
+                Understanding the impact of science and science funding is critical to ensuring that science
+                investments and policies align with societal needs. Existing research links science funding to
+                scientific publications but largely omits downstream uses of science and the myriad ways
+                scientific investments impact society. As funders allocate scarce resources across a complex
+                research landscape, transparent tools are needed for comprehensive assessment and visualization of
+                funding impact.
+              </p>
+              <p>
+                We present <em>Funding the Frontier</em> (FtF), a visual analysis system for researchers, funders,
+                policymakers, university leaders, and the public to analyze multidimensional impacts of funding and
+                make informed investment decisions. FtF links research grants to downstream impacts: publications,
+                patents, policy documents, clinical trials, and newsfeeds. It incorporates and illustrates diverse
+                impact metrics and predictive models characterizing historical patterns and forward-looking
+                signals. Feedback suggests FtF meets its target users&rsquo; primary analysis needs and has the
+                potential to support future work in the science of science. The system is publicly accessible
+                at <a href={SYSTEM_URL} {...ext}>fundingthefrontier.com</a>.
+              </p>
+            </div>
           </div>
         </section>
 
         <section id="data" className="section cream">
-          <div className="section-inner">
-            <p className="eyebrow">02</p>
-            <h2>Data &amp; Code</h2>
-            <p>
-              FtF is built on a global data collection that connects research grants to the many places where
-              funded science surfaces. We focus on grants and outcome records from 2000 to 2021, the period
-              covered by all of the data sources. The resulting dataset contains 4.6 million grants, 51 million
-              papers, 94 million patents, 685,000 clinical trials, 10 million policy documents, and 6 million
-              news articles.
-            </p>
-            <p>
-              <strong>Dimensions</strong> provides global grants, publications, patents, clinical trials, and the
-              citation links between them, along with information about principal investigators.{' '}
-              <strong>Overton</strong> provides global policy documents and the papers they cite.{' '}
-              <strong>Altmetric</strong> captures public engagement with science through news coverage.{' '}
-              <strong>SciSciNet</strong>, an open data lake for the science of science, adds paper- and
-              researcher-level metrics.
-            </p>
-            <p>
-              SciSciNet raw data is publicly available at{' '}
-              <a href="https://doi.org/10.6084/m9.figshare.c.6076908" {...ext}>doi.org/10.6084/m9.figshare.c.6076908</a>.
-              Researchers interested in the raw Dimensions and Altmetric data should contact Digital Science; free
-              access to Dimensions for non-commercial scientometric research can be requested at{' '}
-              <a href="https://www.dimensions.ai/scientometric-research/" {...ext}>dimensions.ai/scientometric-research</a>.
-              Overton data is available from Open Policy Ltd. The de-identified data and code needed to reproduce
-              the main plots {REPO_URL ? 'are freely available below.' : 'will be released with the publication.'}
-            </p>
-            <div className="actions">
-              <Button href={REPO_URL} variant="solid" icon="⤓">Download code &amp; data</Button>
-              <Button href={SYSTEM_URL} variant="outline">Open fundingthefrontier.com</Button>
+          <div className="split">
+            <SectionHead n="02" title="Data & Code" lede="From grants to real-world impact, 2000–2021."
+              note="Built on Dimensions, Overton, Altmetric and SciSciNet." />
+            <div className="split-body">
+              <p>
+                FtF is built on a global data collection that connects research grants to the many places where
+                funded science surfaces. We focus on grants and outcome records from 2000 to 2021, the period
+                covered by all of the data sources. The resulting dataset contains 4.6 million grants, 51 million
+                papers, 94 million patents, 685,000 clinical trials, 10 million policy documents, and 6 million
+                news articles.
+              </p>
+              <p>
+                <strong>Dimensions</strong> provides global grants, publications, patents, clinical trials, and the
+                citation links between them, along with information about principal investigators.{' '}
+                <strong>Overton</strong> provides global policy documents and the papers they cite.{' '}
+                <strong>Altmetric</strong> captures public engagement with science through news coverage.{' '}
+                <strong>SciSciNet</strong>, an open data lake for the science of science, adds paper- and
+                researcher-level metrics.
+              </p>
+              <p>
+                SciSciNet raw data is publicly available at{' '}
+                <a href="https://doi.org/10.6084/m9.figshare.c.6076908" {...ext}>doi.org/10.6084/m9.figshare.c.6076908</a>.
+                Researchers interested in the raw Dimensions and Altmetric data should contact Digital Science; free
+                access to Dimensions for non-commercial scientometric research can be requested at{' '}
+                <a href="https://www.dimensions.ai/scientometric-research/" {...ext}>dimensions.ai/scientometric-research</a>.
+                Overton data is available from Open Policy Ltd. The de-identified data and code needed to reproduce
+                the main plots {REPO_URL ? 'are freely available below.' : 'will be released with the publication.'}
+              </p>
+              <div className="actions">
+                <Button href={REPO_URL} variant="solid" icon="⤓">Download code &amp; data</Button>
+                <Button href={SYSTEM_URL} variant="outline">Open fundingthefrontier.com</Button>
+              </div>
             </div>
           </div>
         </section>
 
         <section id="citation" className="section">
-          <div className="section-inner">
-            <p className="eyebrow">03</p>
-            <h2>Citation</h2>
-            <p>
-              {AUTHORS.join(', ')}. {PAPER_TITLE} with <em>Funding the Frontier</em>.{' '}
-              <em>{VENUE}</em> {VENUE_STATUS}.
-            </p>
-            <CitationBlock />
+          <div className="split">
+            <SectionHead n="03" title="Citation" lede="If you use Funding the Frontier, please cite our paper." />
+            <div className="split-body">
+              <p>
+                {AUTHORS.join(', ')}. {PAPER_TITLE} with <em>Funding the Frontier</em>.{' '}
+                <em>{VENUE}</em> {VENUE_STATUS}.
+              </p>
+              <CitationBlock />
+            </div>
           </div>
         </section>
 
         <section id="media" className="section cream">
-          <div className="section-inner wide">
-            <p className="eyebrow">04</p>
-            <h2>Media Coverage</h2>
-            {MEDIA.length === 0 ? (
-              <p className="muted">Coming soon.</p>
-            ) : (
-              <ul className="media-grid">
-                {MEDIA.map((m) => (
-                  <li key={m.url}>
-                    <a href={m.url} className="media-card" {...ext}>
-                      <div className={`media-thumb${m.fit === 'contain' ? ' contain' : ''}`}>
-                        {m.image && <img src={`${process.env.PUBLIC_URL}/${m.image}`} alt={m.outlet} loading="lazy" />}
-                      </div>
-                      <p className="media-meta"><span className="media-kind">{m.kind}</span> / {m.date}</p>
-                      <p className="media-title">{m.title}</p>
-                      {m.blurb && <p className="media-blurb">{m.blurb}</p>}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
+          <div className="split">
+            <SectionHead n="04" title="Media Coverage" lede="Funding the Frontier in the news." />
+            <div className="split-body">
+              {MEDIA.length === 0 ? (
+                <p className="muted">Coming soon.</p>
+              ) : (
+                <ul className="media-grid">
+                  {MEDIA.map((m) => (
+                    <li key={m.url}>
+                      <a href={m.url} className="media-card" {...ext}>
+                        <div className={`media-thumb${m.fit === 'contain' ? ' contain' : ''}`}>
+                          {m.image && <img src={`${process.env.PUBLIC_URL}/${m.image}`} alt={m.outlet} loading="lazy" />}
+                        </div>
+                        <p className="media-meta"><span className="media-kind">{m.kind}</span> / {m.date}</p>
+                        <p className="media-title">{m.title}</p>
+                        {m.blurb && <p className="media-blurb">{m.blurb}</p>}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
         </section>
       </main>
