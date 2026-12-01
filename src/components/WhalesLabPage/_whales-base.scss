@@ -1,0 +1,123 @@
+// WHALES Lab — shared tokens and building blocks (from WHALES_Lab_Homepage.html, v16).
+// Everything is scoped under .whales-page so it never leaks into the rest of the site.
+
+// Proxima Nova, one family mapped by weight (the site's own font files)
+@font-face { font-family: 'whales-proxima'; font-weight: 300; font-style: normal; font-display: swap; src: url('../../common/proximanova_light.otf') format('opentype'); }
+@font-face { font-family: 'whales-proxima'; font-weight: 400 500; font-style: normal; font-display: swap; src: url('../../common/proximanova_regular.ttf') format('truetype'); }
+@font-face { font-family: 'whales-proxima'; font-weight: 600 700; font-style: normal; font-display: swap; src: url('../../common/proximanova_bold.otf') format('opentype'); }
+@font-face { font-family: 'whales-proxima'; font-weight: 600 700; font-style: italic; font-display: swap; src: url('../../common/proximanova_boldit.otf') format('opentype'); }
+@font-face { font-family: 'whales-proxima'; font-weight: 800 900; font-style: normal; font-display: swap; src: url('../../common/proximanova_black.ttf') format('truetype'); }
+
+// height of the site header (App.tsx) when the page is at the top
+$whales-header-h: 64px;
+
+.whales-page {
+  // palette: 靛蓝 · 向日 / Indigo & sun (the default); each token can be overridden by the palette debug bar (src/theme)
+  --p: var(--w-p, #2E3F8F); --s: var(--w-s, #6F98B9); --a: var(--w-a, #FFC65C); --deep: var(--w-deep, #161D4D); --low: var(--w-low, #BCCDE0);
+  --ink: var(--w-ink, #1E295D); --ink2: var(--w-ink2, #3A4878); --muted: var(--w-muted, #677089); --rule: var(--w-rule, #DDD8CC); --rule2: var(--w-rule2, #E9E5DB);
+  --paper: var(--w-paper, #FFFFFF); --paper2: #EFECE3; --card: var(--w-card, #FFFFFF); --tint: var(--w-tint, #EAECF4);
+  --link: var(--w-link, #2E3F8F); --chip: var(--w-chip, #EEF0F6); --chip-ink: var(--w-chip-ink, #3A4878);
+  --award-bg: var(--w-award-bg, #FFF1CF); --award-ink: var(--w-award-ink, #6B4A00);
+  --f-lat: 'whales-proxima', 'Proxima Nova', 'Open Sans', 'Helvetica Neue', Arial, sans-serif;
+  --f-body: 'whales-proxima', 'Proxima Nova', 'Open Sans', 'Helvetica Neue', Arial, sans-serif;
+  --f-cn: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --f-cnd: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --tz-bg: var(--w-tz-bg, #0A0F2E); --tz-hi: var(--w-tz-hi, #F1F4FA); --tz-hi2: var(--w-tz-hi2, #C3CEE6); --tz-mute: var(--w-tz-mute, #8592B5); --tz-line: var(--w-tz-line, rgba(233, 238, 248, .3)); --tz-acc: var(--w-tz-acc, var(--a));
+  // the Join us page borrows the light tokens through its own --dk-* names
+  --dk-bg: var(--paper); --dk-hi: var(--ink); --dk-hi2: var(--ink2); --dk-mute: var(--muted); --dk-line: var(--rule);
+  --wrap: 1160px; --gut: 24px;
+
+  width: 100vw;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f-body), var(--f-cn);
+  font-size: 17px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  text-align: left;
+
+  *, *::before, *::after { box-sizing: border-box; }
+  img { max-width: 100%; display: block; }
+  a { color: var(--link); text-decoration: none; text-underline-offset: 3px; }
+  a:hover { text-decoration: underline; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--a); outline-offset: 3px; border-radius: 4px; }
+  h1, h2, h3, h4 { margin: 0; text-wrap: balance; font-family: var(--f-lat); font-weight: 600; letter-spacing: 0; }
+  b, strong { font-weight: 600; }
+  p { margin: 0; }
+
+  // the same side margins as the homepage and the header: the site gutter plus the header's 13px (left) / 16px (right) insets
+  .wrap { padding-left: calc(var(--page-gutter, 24px) + 13px); padding-right: calc(var(--page-gutter, 24px) + 16px); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  // buttons
+  .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 9px 20px; font-family: var(--f-lat); font-size: 15px; letter-spacing: .04em; text-decoration: none !important; cursor: pointer; border: 1px solid transparent; transition: transform .2s, background .2s, border-color .2s; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.sun { background: var(--a); color: var(--w-on-a, var(--deep)); font-weight: 500; }
+  .btn.ghost { border-color: var(--tz-line); color: var(--tz-hi); background: transparent; }
+  .btn.ghost:hover { border-color: var(--tz-hi2); }
+  .btn.ink { background: var(--p); color: #fff; }
+  .btn.line { border-color: var(--rule); color: var(--ink); background: var(--card); }
+  .btn.line:hover { border-color: var(--ink2); }
+
+  // sections
+  section.blk { padding-block: clamp(64px, 9vw, 112px); scroll-margin-top: 80px; }
+  section.blk + section.blk { border-top: 1px solid var(--rule2); }
+  // the section labels (01 About the lab, 02 Research, 03 People) are the sections' only titles
+  .eyebrow { font-family: var(--f-mono); font-size: 16px; font-weight: 400; line-height: 1.3; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 12px; margin: 0 0 18px; }
+  .eyebrow::before { content: ""; width: 30px; height: 1px; background: currentColor; opacity: .6; }
+  .sec-head .eyebrow { margin-bottom: 0; }
+  .eyebrow b { color: var(--p); font-weight: 500; }
+  .h2 { font-size: clamp(28px, 3.5vw, 42px); line-height: 1.18; color: var(--ink); font-weight: 400; letter-spacing: -.005em; }
+  .lede { font-size: clamp(18px, 1.6vw, 21px); color: var(--ink2); line-height: 1.6; max-width: 40em; }
+  .sec-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 20px; margin-bottom: 40px; }
+  .sec-head .side { font-size: 14px; color: var(--muted); text-align: right; }
+  .chip { display: inline-block; font-size: 12.5px; line-height: 1.4; padding: 3px 10px; border-radius: 999px; background: var(--chip); color: var(--chip-ink); font-family: var(--f-body); }
+
+  // reveal on scroll
+  .rv { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .9s cubic-bezier(.2, .7, .2, 1); }
+  .rv.in { opacity: 1; transform: none; }
+
+  // footer — light, column-aligned, a halftone 'sea of streamlines' rising from the bottom (brand colours)
+  .foot { --foot-bg: var(--w-foot-bg, #F6F4EE); position: relative; background: var(--foot-bg); color: var(--ink2); overflow: hidden; border-top: 1px solid var(--rule2); }
+  .foot-in { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 28px 40px; padding-top: 52px; padding-bottom: clamp(70px, 8vw, 110px); }
+  .f-brand .lg { display: block; width: 250px; max-width: 100%; height: 40px; }
+  .f-brand .lg span, .f-brand .lg svg { display: block; width: 100%; height: 100%; }
+  .f-tag { margin-top: 18px; font-family: var(--f-lat); font-size: 16px; color: var(--ink); }
+  .f-tag b { color: var(--p); font-weight: 700; }
+  .f-addr { margin-top: 6px; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+  .f-soc { margin-top: 20px; display: flex; gap: 8px; }
+  .f-soc a { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 9px; color: var(--ink2); background: color-mix(in srgb, var(--card) 70%, transparent); }
+  .f-soc a:hover { color: var(--p); border-color: var(--ink2); text-decoration: none; }
+  .f-col h4 { font-family: var(--f-mono); font-size: 11.5px; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 6px 0 16px; }
+  .f-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .f-col a { color: var(--ink); font-size: 15.5px; }
+  .f-col a:hover { color: var(--p); }
+  // on a black page (data-driven art): the page's own night, light ink, and its gold accent
+  .foot.is-night {
+    --foot-bg: var(--site-night, #000); --card: var(--site-night, #000);
+    --ink: #F1F4FA; --ink2: #C9D2EA; --muted: #8C93A8; --rule: rgba(255, 255, 255, .2); --rule2: rgba(255, 255, 255, .1);
+    --p: var(--site-night-accent, #BEA060);
+  }
+  .f-motto { grid-column: 1 / -1; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: space-between; font-size: 13px; color: var(--muted); }
+  .f-art { position: absolute; left: 0; right: 0; bottom: 0; z-index: 0; display: block; width: 100%; height: clamp(170px, 19vw, 260px); }
+
+  @media (max-width: 860px) {
+    .sec-head { grid-template-columns: minmax(0, 1fr); }
+    .sec-head .side { text-align: left; }
+    .foot-in { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .f-brand { grid-column: 1 / -1; }
+  }
+  @media (max-width: 520px) {
+    .foot-in { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    --gut: 16px;
+    font-size: 16px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rv { opacity: 1; transform: none; transition: none; }
+  }
+}

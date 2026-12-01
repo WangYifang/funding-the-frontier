@@ -1,0 +1,27 @@
+.talk-div {
+  .talk-list {
+    padding: 16px;
+  }
+  .talk-row {
+    display: flex;
+    gap: 32px;
+    margin-bottom: 20px;
+  }
+  .talk-year {
+    flex: 0 0 64px;
+    font-size: 16px;
+  }
+  .talk-title {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .talk-venue {
+    font-size: 15px;
+    line-height: 1.7;
+    opacity: 0.6;
+  }
+  @media (max-width: 576px) {
+    .talk-row { gap: 12px; }
+    .talk-year { flex-basis: 48px; }
+  }
+}

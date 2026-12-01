@@ -1,0 +1,16 @@
+// DEBUG palette bar (see PaletteBar.tsx)
+.pal-bar { position: fixed; z-index: 1100; inset: 0 0 auto 0; height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 12px;
+  background: #101215; color: #E9ECEF; border-bottom: 1px solid #2C3037; font: 12px/1 'IBM Plex Mono', ui-monospace, Menlo, monospace; }
+.pal-tag { flex: none; letter-spacing: .12em; text-transform: uppercase; color: #9AA1AB; }
+.pal-tag b { color: #F2B33D; font-weight: 500; }
+.pal-chips { flex: 1 1 auto; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; padding: 2px 0; }
+.pal-chip, .pal-btn, .pal-show { font: inherit; color: #E9ECEF; background: #181B20; border: 1px solid #2C3037; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.pal-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px 5px 6px; }
+.pal-chip:hover, .pal-btn:hover, .pal-show:hover { border-color: #5A606B; }
+.pal-chip[aria-pressed="true"] { border-color: #E9ECEF; background: #262A31; }
+.pal-chip:focus-visible, .pal-btn:focus-visible, .pal-show:focus-visible { outline: 2px solid #F2B33D; outline-offset: 2px; }
+.pal-sw { display: inline-flex; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .2); }
+.pal-sw i { display: block; width: 8px; height: 14px; }
+.pal-btn { flex: none; padding: 5px 10px; }
+.pal-show { position: fixed; z-index: 1100; right: 12px; bottom: 12px; padding: 6px 10px; font: 12px 'IBM Plex Mono', ui-monospace, Menlo, monospace; }
+@media (max-width: 600px) { .pal-tag { display: none; } }

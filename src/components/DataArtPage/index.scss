@@ -1,0 +1,348 @@
+@import '../../common/variables.scss';
+
+
+@media only screen and (min-width: 1921px) {
+	.container {
+		width: 1560px;
+		padding-left: 80px;
+		padding-right: 80px;
+	}
+}
+
+.container {
+
+    p {
+		font-size: 16px;
+		line-height: 1.6;
+	}
+	
+	background-color: var(--site-night, #000);
+	color: var(--site-night-ink, #fff);
+	margin-top: 36px;
+	width: 100%; // a flex item: without this the artwork strip's long line sets the page width
+	min-width: 0;
+	// padding-left: 8vw;
+    // padding-right: 8vw;
+
+	// the homepage's type: Proxima for text, the heavy uppercase section title for headings
+	font-family: $plain-text-font-family;
+
+	.header {
+		display: flex;
+		justify-content: space-between;
+		margin-bottom: 24px;
+	}
+	  
+	.logo {
+		margin: 0 0 40px;
+		font-family: $extra-bold-font-family;
+		font-weight: normal;
+		font-size: clamp(48px, 8vw, 112px);
+		line-height: 0.92;
+		letter-spacing: -0.02em;
+		text-transform: uppercase;
+		color: var(--site-night-ink, #fff);
+	}
+	  
+	// the same as the homepage's section titles (SectionTitle), white on the black page, with a short accent rule
+	.sectionTitle {
+		margin-top: 108px;
+		margin-bottom: 28px;
+		font-family: $extra-bold-font-family;
+		font-weight: normal;
+		font-size: clamp(28px, 3.4vw, 46px);
+		line-height: 0.95;
+		letter-spacing: -0.02em;
+		text-transform: uppercase;
+		color: var(--site-night-ink, #fff);
+
+		&::after { content: ""; display: block; width: 40px; height: 3px; margin-top: 14px; background: var(--site-night-accent, #BEA060); }
+
+		@media (max-width: 475px) { margin-top: 56px; }
+	}
+
+	.introduction {
+		font-size: 16px;
+		line-height: 1.6;
+		max-width: 52em;
+
+		display: flex;
+		justify-content: space-between;
+
+		@media (min-width: 475px) {
+			// width: 50%;
+
+			display: flex;
+			justify-content: space-between;
+
+			// .introduction-text {
+			// 	width: 70%;
+			// }
+	
+			// .introduction-image {
+			// 	width: 30%;
+			// 	img {
+			// 		width: 100%;
+			// 	}
+			// }
+		}
+
+		@media (max-width: 475px) {
+			// display: flex;
+			// flex-direction: column;
+
+			// .introduction-text {
+			// 	width: 100%;
+			// }
+	
+			// .introduction-image {
+			// 	width: 100%;
+			// 	margin-top: 16px;
+			// 	img {
+			// 		width: 100%;
+			// 	}
+			// }
+		}
+
+		
+	}
+	.featuredNews {
+		// display: grid;
+		// grid-template-columns: 1fr 1fr;
+		// gap: 16px;
+	 
+		// @media (max-width: 768px) {
+		// 	grid-template-columns: 1fr;
+		// }
+	}
+
+
+	.newsGrid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 16px;
+
+		@media (max-width: 475px) {
+			grid-template-columns: 1fr;
+		}
+	}
+	  
+	.newsCard {
+		background-color: color-mix(in srgb, var(--site-night, #000) 90%, var(--site-night-ink, #fff));
+		padding: 16px;
+	  
+		&Large {
+			grid-column: span 2;
+
+			@media (max-width: 475px) {
+				grid-column: span 1;
+			}
+		}
+	}
+	  
+	.category {
+		font-family: $plain-text-bold-font-family;
+		font-size: 11.5px !important;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--site-night-accent, #BEA060);
+	}
+	  
+	.title {
+		margin-top: 8px;
+		font-size: 15px;
+		line-height: 1.55;
+		font-family: $plain-text-font-family;
+	}
+	  
+	.excerpt {
+		font-size: 13px !important;
+		margin-top: 8px;
+		line-height: 1.5;
+		color: color-mix(in srgb, var(--site-night-ink, #fff) 65%, var(--site-night, #000));
+	}
+	  
+	.readMore {
+		display: flex;
+		align-items: center;
+		font-family: $plain-text-bold-font-family;
+		font-size: 11.5px;
+		letter-spacing: 0.08em;
+		color: var(--site-night-ink, #fff);
+		margin-top: 8px;
+		background: none;
+		border: none;
+		cursor: pointer;
+		padding: 0;
+
+		@media (max-width: 475px) {
+			font-size: 11px;
+		}
+	}
+	  
+	.aboutUs {
+		margin-top: 40px;
+		font-size: 16px;
+		line-height: 1.6;
+
+		@media (max-width: 475px) {
+			margin-top: 20px;
+		}
+	}
+	  
+	.number {
+		font-size: 108px;
+		margin: 0;
+
+		@media (max-width: 475px) {
+			font-size: 54px;
+		}
+	}
+	  
+	.discoverMore {
+		display: flex;
+		align-items: center;
+		color: var(--site-night-ink, #fff);
+		margin-top: 8px;
+		background: none;
+		border: none;
+		cursor: pointer;
+		padding: 0;
+
+		@media (max-width: 475px) {
+			font-size: 11px;
+		}
+	}
+}
+
+
+.second-section-div {
+	display: flex;
+	flex-direction: row; 
+
+	.featured-news-div {
+		width: 60%;
+	}
+	.roles-div {
+		width: 40%;
+	}
+
+	// the news column takes the roles diagram's height (its own content is taken out of the flow), and scrolls
+	.featured-news-div { display: flex; flex-direction: column; margin-bottom: 0; }
+	.featuredNews { position: relative; flex: 1 1 0; min-height: 0; }
+	.featuredNews .newsGrid {
+		position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 10px;
+		scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--site-night-ink, #fff) 30%, transparent) transparent;
+		&:focus-visible { outline: 1px solid var(--site-night-accent, #BEA060); outline-offset: 4px; }
+	}
+	.news-scroll-hint {
+		position: absolute; left: 0; right: 10px; bottom: 0; height: 96px; padding-bottom: 10px;
+		display: flex; align-items: flex-end; justify-content: center; gap: 6px;
+		font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--site-night-accent, #BEA060);
+		background: linear-gradient(to bottom, transparent, var(--site-night, #000) 78%);
+		pointer-events: none; opacity: 0; transition: opacity .3s ease;
+		svg { animation: aw-nudge 1.4s ease-in-out infinite; }
+		&.on { opacity: 1; }
+		@media (prefers-reduced-motion: reduce) { svg { animation: none; } }
+	}
+
+	.roles-div {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: flex-start;
+
+		margin-left: 3%;
+
+		.roles-svg { width: 100%; height: auto; align-self: center; overflow: visible; }
+		.roles-ring { fill: none; stroke: color-mix(in srgb, var(--site-night-ink, #fff) 70%, transparent); stroke-width: 4; }
+		.roles-ring-label { fill: color-mix(in srgb, var(--site-night-ink, #fff) 75%, transparent); font-family: $plain-text-font-family; font-size: 36px; letter-spacing: 3px; }
+		.roles-blend circle { mix-blend-mode: screen; }
+		.roles-label { fill: var(--site-night-ink, #fff); font-family: $plain-text-bold-font-family; font-size: 38px; }
+		.roles-sat { fill: color-mix(in srgb, var(--site-night-ink, #fff) 42%, var(--site-night, #000)); }
+		.roles-sat-label { fill: var(--site-night-ink, #fff); font-family: $plain-text-font-family; font-size: 32px; letter-spacing: 1px; }
+	}
+
+	@media (max-width: 767px) {
+		flex-direction: column;
+
+		.roles-div  {
+			margin-left: 0%;
+		}
+
+		.featured-news-div {
+			width: 100%;
+		}
+		.featuredNews { flex: none; height: 560px; }
+		.roles-div {
+			width: 100%;
+		}
+	}
+}
+// the opening: portrait | black page, under an 8 x 4 hairline grid, with "PHILOSOPHICAL reflection" set as type art
+.container .da-hero {
+	--g-line: color-mix(in srgb, var(--site-night-ink, #fff) 16%, transparent);
+	--g-ink: var(--site-night-ink, #fff);
+	--g-soft: color-mix(in srgb, var(--site-night-ink, #fff) 68%, var(--site-night, #000));
+	position: relative;
+	container-type: inline-size;
+	width: 100%; // so the minimum height makes a narrow hero taller instead of wider than the page
+	aspect-ratio: 16 / 8.6;
+	min-height: 520px;
+	margin-bottom: 64px;
+	overflow: hidden;
+	color: var(--g-ink);
+	border: 1px solid var(--g-line);
+
+	p { margin: 0; font-size: inherit; line-height: inherit; }
+
+	.da-hero-photo {
+		position: absolute; inset: 0 50% 0 0;
+		img { width: 100%; height: 100%; object-fit: cover; object-position: 18% 60%; filter: grayscale(1) contrast(1.05) brightness(.92); }
+	}
+	.da-hero-grid {
+		position: absolute; inset: 0; pointer-events: none;
+		background-image: linear-gradient(to right, var(--g-line) 1px, transparent 1px), linear-gradient(to bottom, var(--g-line) 1px, transparent 1px);
+		background-size: 12.5% 25%;
+	}
+
+	// cell labels, as on the poster: the themes along the top of the right half
+	// the page's title, for screen readers only: the hero says it in type
+	.da-hero-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+	.da-hero-nav {
+		position: absolute; left: 50%; right: 0; top: 2.4%;
+		display: grid; grid-template-columns: repeat(4, 1fr);
+		a { padding-left: 4.8%; font-size: 13.5px; color: var(--g-soft); text-decoration: none; transition: color .2s; }
+		a:hover { color: var(--site-night-accent, #BEA060); }
+	}
+
+	.da-hero-kicker {
+		position: absolute; left: 50%; top: 27%; padding-left: 1.2cqw;
+		font-family: $plain-text-font-family; font-size: 2.5cqw; font-weight: 300; line-height: 1;
+		letter-spacing: .42em; text-transform: uppercase; color: var(--g-ink);
+	}
+	// the dropping letters span columns 3-8, across the split; difference blending inverts them over the photo
+	.da-hero-word {
+		position: absolute; left: 25%; right: 0; top: 33%;
+		display: flex; justify-content: space-between; padding-right: 1.5cqw;
+		font-family: $extra-bold-font-family; font-size: 12cqw; line-height: .9; letter-spacing: -.04em;
+		color: #fff; mix-blend-mode: difference; text-decoration: none;
+		span { display: inline-block; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+		&:hover span { transform: none !important; }
+	}
+
+	.da-hero-caption {
+		position: absolute; left: 62.5%; bottom: 3%; padding-left: 1.2cqw; white-space: nowrap; // two lines, broken by hand
+		font-size: 13px; line-height: 1.45; color: var(--g-soft);
+	}
+
+	@media (max-width: 760px) {
+		aspect-ratio: auto; min-height: 0; height: 150vw;
+		.da-hero-photo { inset: 0 0 45% 0; }
+		.da-hero-grid { background-size: 25% 12.5%; }
+		.da-hero-nav { left: 0; top: auto; bottom: 26%; a { font-size: 12px; padding-left: 8px; } }
+		.da-hero-kicker { left: 0; top: 65%; padding-left: 8px; font-size: 4cqw; } // below the dropping letters
+		.da-hero-word { left: 0; top: 46%; font-size: 15cqw; padding: 0 6px; }
+		.da-hero-caption { left: 50%; top: auto; bottom: 4%; width: 46%; font-size: 12px; white-space: normal; br { display: none; } }
+	}
+}

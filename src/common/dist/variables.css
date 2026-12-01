@@ -1,0 +1,120 @@
+@font-face {
+  font-family: "alibaba-puhuiti-bold";
+  src: url("Alibaba-PuHuiTi-Bold.ttf");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "alibaba-puhuiti-medium";
+  src: url("Alibaba-PuHuiTi-Medium.ttf");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "alibaba-puhuiti-regular";
+  src: url("Alibaba-PuHuiTi-Regular.ttf");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "alibaba-puhuiti-light";
+  src: url("Alibaba-PuHuiTi-Light.ttf");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "open-sans-extrabold";
+  src: url("open-sans-extrabold.ttf");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "open-sans-bold";
+  src: url("open-sans-bold.ttf");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "open-sans-bold-italic";
+  src: url("OpenSansBoldItalic.ttf");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "open-sans-regular";
+  src: url("open-sans-regular.ttf");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "open-sans-regular-italic";
+  src: url("OpenSansItalic.ttf");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "open-sans-light";
+  src: url("OpenSansLight.ttf");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "open-sans-light-italic";
+  src: url("OpenSansLightItalic.ttf");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "proxima-nova-extrabold";
+  src: url("proximanova_black.ttf");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "proxima-nova-bold";
+  src: url("proximanova_bold.otf");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "proxima-nova-bold-italic";
+  src: url("proximanova_boldit.otf");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "proxima-nova-regular";
+  src: url("proximanova_regular.ttf");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "proxima-nova-light";
+  src: url("proximanova_light.otf");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "qianmo-handwrite";
+  src: url("qianmo-handwrite.ttf");
+  font-weight: normal;
+  font-style: normal;
+}
+
+/*# sourceMappingURL=variables.css.map */

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="385px" height="110px" viewBox="0 0 385 110" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Group 13</title>
+    <defs>
+        <linearGradient x1="10.9692364%" y1="-3.08086889e-13%" x2="10.9692364%" y2="116.580888%" id="linearGradient-1">
+            <stop stop-color="#BC8DD4" stop-opacity="0.556845498" offset="0%"></stop>
+            <stop stop-color="#BC8DD4" stop-opacity="0.0119166767" offset="100%"></stop>
+            <stop stop-color="#BC8DD4" stop-opacity="0" offset="100%"></stop>
+        </linearGradient>
+        <filter x="0.0%" y="0.0%" width="100.0%" height="100.0%" filterUnits="objectBoundingBox" id="filter-2">
+            <feGaussianBlur stdDeviation="0" in="SourceGraphic"></feGaussianBlur>
+        </filter>
+        <linearGradient x1="8.69580792%" y1="1.96023753e-13%" x2="8.69580792%" y2="113.859157%" id="linearGradient-3">
+            <stop stop-color="#8154AF" stop-opacity="0.556845498" offset="0%"></stop>
+            <stop stop-color="#8154AF" stop-opacity="0" offset="100%"></stop>
+            <stop stop-color="#8154AF" stop-opacity="0.0980659965" offset="100%"></stop>
+        </linearGradient>
+        <filter x="0.0%" y="0.0%" width="100.0%" height="100.0%" filterUnits="objectBoundingBox" id="filter-4">
+            <feGaussianBlur stdDeviation="0" in="SourceGraphic"></feGaussianBlur>
+        </filter>
+        <linearGradient x1="7.58074902%" y1="3.16413562e-13%" x2="7.58074902%" y2="107.696239%" id="linearGradient-5">
+            <stop stop-color="#A08AE4" stop-opacity="0.556845498" offset="0%"></stop>
+            <stop stop-color="#8154AF" stop-opacity="0" offset="100%"></stop>
+        </linearGradient>
+        <filter x="0.0%" y="0.0%" width="100.0%" height="100.0%" filterUnits="objectBoundingBox" id="filter-6">
+            <feGaussianBlur stdDeviation="0" in="SourceGraphic"></feGaussianBlur>
+        </filter>
+    </defs>
+    <g id="6-汇总" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Artboard" transform="translate(-918.000000, -1646.000000)">
+            <g id="Group-13" transform="translate(918.000000, 1646.000000)">
+                <g id="Group-12">
+                    <g id="Group-10" transform="translate(243.000000, 0.000000)">
+                        <rect id="Rectangle-Copy" fill="url(#linearGradient-1)" filter="url(#filter-2)" x="0" y="0" width="142" height="47" rx="23.5"></rect>
+                        <text id="Data-Artist" font-family="Arial-BoldMT, Arial" font-size="20" font-weight="bold" line-spacing="26" letter-spacing="0.200000003" fill="#BC8DD4">
+                            <tspan x="19" y="18">Data Artist</tspan>
+                        </text>
+                    </g>
+                    <g id="Group-8">
+                        <rect id="Rectangle" fill="url(#linearGradient-3)" filter="url(#filter-4)" x="0" y="0" width="227" height="47" rx="23.5"></rect>
+                        <text id="Computer-Scientist" font-family="Arial-BoldMT, Arial" font-size="20" font-weight="bold" line-spacing="26" letter-spacing="0.200000003" fill="#8154AF">
+                            <tspan x="20.0203125" y="18">Computer Scientist </tspan>
+                        </text>
+                    </g>
+                </g>
+                <g id="Group-9" transform="translate(20.000000, 63.000000)">
+                    <rect id="Rectangle" fill="url(#linearGradient-5)" filter="url(#filter-6)" x="0" y="0" width="338" height="47" rx="23.5"></rect>
+                    <text id="Computational-Social" font-family="Arial-BoldMT, Arial" font-size="20" font-weight="bold" line-spacing="26" letter-spacing="0.200000003" fill="#A08AE4">
+                        <tspan x="19.3105468" y="18">Computational Social Scientist</tspan>
+                    </text>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>
