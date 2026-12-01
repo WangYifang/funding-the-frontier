@@ -262,31 +262,22 @@ export default function App() {
             <h2>Paper Summary</h2>
             <p className="lede">{PAPER_TITLE}</p>
             <p>
-              Science is widely seen as a public good, and public funding is one of its main engines. Yet most
-              evaluations of science funding stop at the papers that grants produce. They rarely follow the
-              research further, into the inventions, clinical studies, government policies, and news stories
-              that it goes on to shape. As funders allocate scarce resources across a complex research
-              landscape, they need transparent tools to see these broader impacts.
+              Understanding the impact of science and science funding is critical to ensuring that science
+              investments and policies align with societal needs. Existing research links science funding to
+              scientific publications but largely omits downstream uses of science and the myriad ways
+              scientific investments impact society. As funders allocate scarce resources across a complex
+              research landscape, transparent tools are needed for comprehensive assessment and visualization of
+              funding impact.
             </p>
             <p>
-              This paper presents <strong>Funding the Frontier (FtF)</strong>, a publicly accessible visual
-              analysis system that brings together the science of science and visual analytics. FtF links
-              research grants to their downstream outcomes, including scientific publications, patents, policy
-              documents, clinical trials, and newsfeeds, and describes them with impact measures that
-              decision-makers without technical backgrounds can read at a glance.
-            </p>
-            <p>
-              Beyond describing historical patterns, FtF includes a predictive module that highlights grant
-              topics and investigators with strong potential for future impact. Coordinated views let users move
-              from a high-level overview of a funding portfolio down to individual topics, investigators, and
-              outcome records.
-            </p>
-            <p>
-              We illustrate the system with two case studies, one from the perspective of funders and one
-              examining two decades of grants in the visualization field, together with a quantitative
-              evaluation of the prediction model and interviews with experts. Their feedback suggests that FtF
-              meets the core analysis needs of funders, policymakers, university leaders, researchers, and the
-              public, and can support future work in the science of science.
+              We present <em>Funding the Frontier</em> (FtF), a visual analysis system for researchers, funders,
+              policymakers, university leaders, and the public to analyze multidimensional impacts of funding and
+              make informed investment decisions. FtF links research grants to downstream impacts: publications,
+              patents, policy documents, clinical trials, and newsfeeds. It incorporates and illustrates diverse
+              impact metrics and predictive models characterizing historical patterns and forward-looking
+              signals. Feedback suggests FtF meets its target users&rsquo; primary analysis needs and has the
+              potential to support future work in the science of science. The system is publicly accessible
+              at <a href={SYSTEM_URL} {...ext}>fundingthefrontier.com</a>.
             </p>
           </div>
         </section>
