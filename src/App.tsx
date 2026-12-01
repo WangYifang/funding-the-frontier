@@ -45,10 +45,48 @@ const STATS: { value: string; label: string }[] = [
   { value: '6M', label: 'News articles' },
 ];
 
-type MediaItem = { outlet: string; title: string; url: string; date?: string };
+type MediaItem = { outlet: string; title: string; url: string; date?: string; image?: string };
 const MEDIA: MediaItem[] = [
-  // { outlet: 'Outlet name', title: 'Article title', url: 'https://…', date: '2027' },
+  {
+    outlet: 'Nature',
+    title: 'Will your study change the world? This AI tool predicts the impact of your research',
+    url: 'https://www.nature.com/articles/d41586-025-03120-6',
+    date: 'October 2025',
+    image: 'media/nature.jpg',
+  },
+  {
+    outlet: 'C&EN',
+    title: 'Can we predict which chemistry research projects will pay off?',
+    url: 'https://cen.acs.org/physical-chemistry/predict-chemistry-research-projects-succeed/104/web/2026/02',
+    date: 'February 2026',
+    image: 'media/cen.jpg',
+  },
+  {
+    outlet: 'Chemistry World',
+    title: 'AI tool paints bigger picture of global impact of millions of research grants, papers and patents',
+    url: 'https://www.chemistryworld.com/news/ai-tool-paints-bigger-picture-of-global-impact-of-millions-of-research-grants-papers-and-patents/4022383.article',
+    date: 'February 2026',
+    image: 'media/chemistryworld.jpg',
+  },
+  {
+    outlet: 'Northwestern Innovation Institute',
+    title: 'New platform tracks the real-world impact of research funding',
+    url: 'https://niinstitute.kellogg.northwestern.edu/press/new-platform-tracks-the-real-world-impact-of-research-funding',
+    image: 'media/nii.jpg',
+  },
 ];
+
+// BibTeX shown in the Citation section. Update year/volume/pages once published.
+const BIBTEX = `@article{wang2026fundingthefrontier,
+  title   = {Visualising the impacts of science and science funding
+             with {Funding the Frontier}},
+  author  = {Wang, Yifang and Qian, Yifan and Qi, Xiaoyu and Yin, Yian and
+             Dang, Shengqi and Qian, Ziqing and Jones, Benjamin F. and
+             Cao, Nan and Wang, Dashun},
+  journal = {Nature Human Behaviour},
+  year    = {2026},
+  note    = {Forthcoming}
+}`;
 
 /* ------------------------------------------------------------------ */
 
@@ -56,6 +94,7 @@ const NAV = [
   { id: 'top', label: 'Home' },
   { id: 'summary', label: 'Summary' },
   { id: 'data', label: 'Data & Code' },
+  { id: 'citation', label: 'Citation' },
   { id: 'media', label: 'Media' },
 ];
 
@@ -194,6 +233,22 @@ function Button({ href, children, variant, icon }: {
   );
 }
 
+function CitationBlock() {
+  const [copied, setCopied] = React.useState(false);
+  const copy = () => {
+    navigator.clipboard?.writeText(BIBTEX).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    });
+  };
+  return (
+    <div className="bibtex">
+      <button type="button" className="copy-btn" onClick={copy}>{copied ? 'Copied' : 'Copy BibTeX'}</button>
+      <pre><code>{BIBTEX}</code></pre>
+    </div>
+  );
+}
+
 export default function App() {
   const [active, setActive] = React.useState('top');
 
@@ -230,7 +285,6 @@ export default function App() {
             <h1>Funding the Frontier</h1>
             <p className="tagline">{TAGLINE}</p>
             <p className="venue"><em>{VENUE}</em> {VENUE_STATUS}</p>
-            <p className="authors">{AUTHORS.join(', ')}</p>
             <div className="actions">
               <Button href={SYSTEM_URL} variant="solid" icon="▶">Explore the system</Button>
               {PAPER_URL
@@ -315,18 +369,37 @@ export default function App() {
           </div>
         </section>
 
-        <section id="media" className="section">
+        <section id="citation" className="section">
           <div className="section-inner">
             <p className="eyebrow">03</p>
+            <h2>Citation</h2>
+            <p>
+              {AUTHORS.join(', ')}. {PAPER_TITLE} with <em>Funding the Frontier</em>.{' '}
+              <em>{VENUE}</em> {VENUE_STATUS}.
+            </p>
+            <CitationBlock />
+          </div>
+        </section>
+
+        <section id="media" className="section cream">
+          <div className="section-inner wide">
+            <p className="eyebrow">04</p>
             <h2>Media Coverage</h2>
             {MEDIA.length === 0 ? (
               <p className="muted">Coming soon.</p>
             ) : (
-              <ul className="media">
+              <ul className="media-grid">
                 {MEDIA.map((m) => (
                   <li key={m.url}>
-                    <a href={m.url} {...ext}>{m.title}</a>
-                    <span className="muted"> · {m.outlet}{m.date ? `, ${m.date}` : ''}</span>
+                    <a href={m.url} className="media-card" {...ext}>
+                      <div className="media-thumb">
+                        {m.image && <img src={`${process.env.PUBLIC_URL}/${m.image}`} alt="" loading="lazy" />}
+                      </div>
+                      <div className="media-body">
+                        <p className="media-outlet">{m.outlet}{m.date ? <span> · {m.date}</span> : null}</p>
+                        <p className="media-title">{m.title}</p>
+                      </div>
+                    </a>
                   </li>
                 ))}
               </ul>
