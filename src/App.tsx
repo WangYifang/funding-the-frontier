@@ -328,8 +328,7 @@ export default function App() {
       <main>
         <section id="summary" className="section">
           <div className="split">
-            <SectionHead n="01" title="Paper Summary" lede={PAPER_TITLE}
-              note="Abstract of the paper." />
+            <SectionHead n="01" title="Paper Summary" />
             <div className="split-body">
               <p>
                 Understanding the impact of science and science funding is critical to ensuring that science
