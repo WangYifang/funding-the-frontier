@@ -12,7 +12,8 @@ const VENUE_STATUS = '(Forthcoming)';
 
 const PAPER_URL = 'https://arxiv.org/abs/2509.16323'; // link to the published paper or preprint
 const SYSTEM_URL = 'https://fundingthefrontier.com';
-const DEMO_URL = ''; // demo video, if any
+const DEMO_VIDEO_ID = 'yx8qSWBh6aU'; // YouTube id of the demo video
+const DEMO_URL = '#video'; // hero "Watch the video" button
 const REPO_URL = ''; // code & data repository, once released
 
 const AUTHORS = [
@@ -101,6 +102,7 @@ const BIBTEX = `@article{wang2026fundingthefrontier,
 const NAV = [
   { id: 'top', label: 'Home' },
   { id: 'summary', label: 'Summary' },
+  { id: 'video', label: 'Video' },
   { id: 'data', label: 'Data & Code' },
   { id: 'citation', label: 'Citation' },
   { id: 'media', label: 'Media' },
@@ -311,7 +313,7 @@ export default function App() {
               {PAPER_URL
                 ? <Button href={PAPER_URL} variant="outline">Read the paper</Button>
                 : <Button href="#summary" variant="outline">Read more</Button>}
-              <Button href={DEMO_URL} variant="outline">Demo video</Button>
+              <Button href={DEMO_URL} variant="outline">Watch the video</Button>
             </div>
           </div>
           <ul className="affiliations" aria-label="Affiliations">
@@ -352,9 +354,31 @@ export default function App() {
           </div>
         </section>
 
-        <section id="data" className="section cream">
+        <section id="video" className="section cream">
           <div className="split">
-            <SectionHead n="02" title="Data & Code" lede="From grants to real-world impact, 2000–2021."
+            <SectionHead n="02" title="Video Walkthrough" lede="Why we built Funding the Frontier, and how to use it."
+              note="The research background, a tour of the interface, and a step-by-step demo of the system." />
+            <div className="split-body">
+              <div className="video-frame">
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${DEMO_VIDEO_ID}?rel=0`}
+                  title="Funding the Frontier video walkthrough"
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                />
+              </div>
+              <p className="video-link">
+                <a href={`https://youtu.be/${DEMO_VIDEO_ID}`} {...ext}>Watch on YouTube ↗</a>
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="data" className="section">
+          <div className="split">
+            <SectionHead n="03" title="Data & Code" lede="From grants to real-world impact, 2000–2021."
               note="Built on Dimensions, Overton, Altmetric and SciSciNet." />
             <div className="split-body">
               <p>
@@ -389,9 +413,9 @@ export default function App() {
           </div>
         </section>
 
-        <section id="citation" className="section">
+        <section id="citation" className="section cream">
           <div className="split">
-            <SectionHead n="03" title="Citation" lede="If you use Funding the Frontier, please cite our paper." />
+            <SectionHead n="04" title="Citation" lede="If you use Funding the Frontier, please cite our paper." />
             <div className="split-body">
               <p>
                 {AUTHORS.join(', ')}. {PAPER_TITLE} with <em>Funding the Frontier</em>.{' '}
@@ -402,9 +426,9 @@ export default function App() {
           </div>
         </section>
 
-        <section id="media" className="section cream">
+        <section id="media" className="section">
           <div className="split">
-            <SectionHead n="04" title="Media Coverage" lede="Funding the Frontier in the news." />
+            <SectionHead n="05" title="Media Coverage" lede="Funding the Frontier in the news." />
             <div className="split-body">
               {MEDIA.length === 0 ? (
                 <p className="muted">Coming soon.</p>
