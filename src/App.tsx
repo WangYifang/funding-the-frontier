@@ -290,9 +290,11 @@ export default function App() {
             ))}
           </div>
         </div>
-        {PAPER_URL
-          ? <Button href={PAPER_URL} variant="pill">Read the paper</Button>
-          : <Button href={SYSTEM_URL} variant="pill">Open the system</Button>}
+        <div className="nav-right">
+          {/* Until PAPER_URL is set, "Paper" jumps to the Citation section. */}
+          <Button href={PAPER_URL || '#citation'} variant="pill">Paper</Button>
+          <Button href={SYSTEM_URL} variant="pill"><span className="wide-only">Open the system</span><span className="narrow-only">System</span></Button>
+        </div>
       </nav>
 
       <header id="top" className="teaser">
