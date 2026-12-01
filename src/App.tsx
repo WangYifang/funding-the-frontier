@@ -105,6 +105,8 @@ function Teaser() {
     { x: 520, y: 260 }, { x: 560, y: 470 }, { x: 860, y: 640 }, { x: 470, y: 600 },
     { x: 830, y: 220 }, { x: 230, y: 250 }, { x: 760, y: 820 }, { x: 160, y: 760 },
   ];
+  // Optional small grey labels for minor nodes, by index.
+  const minorLabels: Record<number, string> = { 7: 'Drugs' };
   // Main flow: grants -> papers -> four kinds of downstream impact.
   const main = [
     curve(N.grants, N.papers, -40),
@@ -162,6 +164,7 @@ function Teaser() {
         <g key={i}>
           <circle cx={m.x} cy={m.y} r="12" className="node-halo" filter="url(#glow)" opacity="0.6" />
           <circle cx={m.x} cy={m.y} r="8" className="node-fill minor" />
+          {minorLabels[i] && <text x={m.x} y={m.y + 30} textAnchor="middle" className="minor-label">{minorLabels[i]}</text>}
         </g>
       ))}
 
