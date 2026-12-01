@@ -45,32 +45,49 @@ const STATS: { value: string; label: string }[] = [
   { value: '6M', label: 'News articles' },
 ];
 
-type MediaItem = { outlet: string; title: string; url: string; date?: string; image?: string };
+type MediaItem = {
+  kind: string; // e.g. NEWS, MEDIA
+  date: string;
+  outlet: string; // used for the image alt text
+  title: string;
+  blurb?: string;
+  url: string;
+  image?: string;
+  fit?: 'cover' | 'contain'; // contain for logos on white
+};
 const MEDIA: MediaItem[] = [
   {
+    kind: 'News',
+    date: 'Oct 1, 2025',
     outlet: 'Nature',
     title: 'Will your study change the world? This AI tool predicts the impact of your research',
+    blurb: 'A tool called Funding the Frontier visualizes all the downstream impacts of funding — and predicts which studies will have the biggest societal impact.',
     url: 'https://www.nature.com/articles/d41586-025-03120-6',
-    date: 'October 2025',
     image: 'media/nature.jpg',
+    fit: 'contain',
   },
   {
-    outlet: 'C&EN',
-    title: 'Can we predict which chemistry research projects will pay off?',
-    url: 'https://cen.acs.org/physical-chemistry/predict-chemistry-research-projects-succeed/104/web/2026/02',
-    date: 'February 2026',
-    image: 'media/cen.jpg',
-  },
-  {
+    kind: 'News',
+    date: 'Oct 28, 2025',
     outlet: 'Chemistry World',
     title: 'AI tool paints bigger picture of global impact of millions of research grants, papers and patents',
     url: 'https://www.chemistryworld.com/news/ai-tool-paints-bigger-picture-of-global-impact-of-millions-of-research-grants-papers-and-patents/4022383.article',
-    date: 'February 2026',
     image: 'media/chemistryworld.jpg',
   },
   {
+    kind: 'News',
+    date: 'Feb 19, 2026',
+    outlet: 'C&EN',
+    title: 'Can we predict which chemistry research projects will pay off?',
+    url: 'https://cen.acs.org/physical-chemistry/predict-chemistry-research-projects-succeed/104/web/2026/02',
+    image: 'media/cen.jpg',
+  },
+  {
+    kind: 'Media',
+    date: 'Mar 5, 2026',
     outlet: 'Northwestern Innovation Institute',
-    title: 'New platform tracks the real-world impact of research funding',
+    title: 'From Grants To Real-World Impact',
+    blurb: 'Funding the Frontier maps how research funding moves through the scientific ecosystem and into society.',
     url: 'https://niinstitute.kellogg.northwestern.edu/press/new-platform-tracks-the-real-world-impact-of-research-funding',
     image: 'media/nii.jpg',
   },
@@ -392,13 +409,12 @@ export default function App() {
                 {MEDIA.map((m) => (
                   <li key={m.url}>
                     <a href={m.url} className="media-card" {...ext}>
-                      <div className="media-thumb">
-                        {m.image && <img src={`${process.env.PUBLIC_URL}/${m.image}`} alt="" loading="lazy" />}
+                      <div className={`media-thumb${m.fit === 'contain' ? ' contain' : ''}`}>
+                        {m.image && <img src={`${process.env.PUBLIC_URL}/${m.image}`} alt={m.outlet} loading="lazy" />}
                       </div>
-                      <div className="media-body">
-                        <p className="media-outlet">{m.outlet}{m.date ? <span> · {m.date}</span> : null}</p>
-                        <p className="media-title">{m.title}</p>
-                      </div>
+                      <p className="media-meta"><span className="media-kind">{m.kind}</span> / {m.date}</p>
+                      <p className="media-title">{m.title}</p>
+                      {m.blurb && <p className="media-blurb">{m.blurb}</p>}
                     </a>
                   </li>
                 ))}
