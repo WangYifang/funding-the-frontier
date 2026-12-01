@@ -144,7 +144,7 @@ function Teaser() {
           <stop offset="0" stopColor="#e1d2c6" />
           <stop offset="1" stopColor="#e1d2c6" stopOpacity="0" />
         </radialGradient>
-        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+        <filter id="glow" filterUnits="userSpaceOnUse" x="-400" y="-400" width="1760" height="1700">
           <feGaussianBlur stdDeviation="7" />
         </filter>
         <filter id="grain">
