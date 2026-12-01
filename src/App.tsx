@@ -82,10 +82,6 @@ const curve = (a: Pt, b: Pt, bend: number) => {
   const cx = mx - (dy / d) * bend, cy = my + (dx / d) * bend;
   return `M ${a.x} ${a.y} Q ${Math.round(cx)} ${Math.round(cy)} ${b.x} ${b.y}`;
 };
-const shorten = (a: Pt, b: Pt, by: number): Pt => {
-  const dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy) || 1;
-  return { x: Math.round(b.x + (dx / d) * by), y: Math.round(b.y + (dy / d) * by) };
-};
 
 function Teaser() {
   const N = {
@@ -127,8 +123,8 @@ function Teaser() {
   ];
   // Direct routes from grants to patents and clinical trials.
   const direct = [
-    curve(N.grants, shorten(N.grants, N.patents, 30), -190),
-    curve(N.grants, shorten(N.grants, N.trials, 30), 90),
+    curve(N.grants, N.patents, -190),
+    curve(N.grants, N.trials, 90),
   ];
   const dots = [[290, 470], [470, 140], [700, 320], [440, 470], [720, 560], [560, 830], [250, 640], [900, 320]];
 
@@ -151,9 +147,6 @@ function Teaser() {
           <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
           <feColorMatrix values="0 0 0 0 0.45  0 0 0 0 0.3  0 0 0 0 0.18  0 0 0 0.09 0" />
         </filter>
-        <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10 z" fill="#7f4700" />
-        </marker>
       </defs>
       <rect x="-400" y="-400" width="1760" height="1700" fill="#efe5dc" />
       <rect x="-400" y="-400" width="1760" height="1700" fill="url(#blobA)" />
@@ -161,9 +154,8 @@ function Teaser() {
       <rect x="-400" y="-400" width="1760" height="1700" filter="url(#grain)" />
 
       <g className="web">{web.map((d, i) => <path key={i} d={d} />)}</g>
-      <g className="halo">{main.map((d, i) => <path key={i} d={d} filter="url(#glow)" />)}</g>
-      <g className="links">{main.map((d, i) => <path key={i} d={d} style={{ animationDelay: `${i * 0.4}s` }} />)}</g>
-      {direct.map((d, i) => <path key={i} d={d} className="accent-link" markerEnd="url(#arrow)" />)}
+      <g className="halo">{[...main, ...direct].map((d, i) => <path key={i} d={d} filter="url(#glow)" />)}</g>
+      <g className="links">{[...main, ...direct].map((d, i) => <path key={i} d={d} style={{ animationDelay: `${i * 0.4}s` }} />)}</g>
 
       {dots.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="5" className="dot" />)}
       {minor.map((m, i) => (
