@@ -71,75 +71,119 @@ function Wordmark() {
   );
 }
 
-/* Teaser illustration: grants flowing out to five kinds of impact. */
+/* Teaser illustration: grants -> papers -> broader impact,
+   with grants also leading directly to some patents and clinical trials. */
 function Teaser() {
-  const grant = { x: 120, y: 520 };
-  const outcomes = [
-    { x: 300, y: 150, label: 'Publications', accent: false },
-    { x: 610, y: 205, label: 'Patents', accent: true },
-    { x: 720, y: 380, label: 'Clinical trials', accent: false },
-    { x: 700, y: 610, label: 'Policy documents', accent: true },
-    { x: 420, y: 760, label: 'News', accent: false },
+  const G = { x: 95, y: 450 };   // grants
+  const P = { x: 290, y: 450 };  // papers
+  const C = { x: 625, y: 450, r: 255 }; // ring of downstream impacts
+  const at = (deg: number) => ({
+    x: Math.round(C.x + C.r * Math.cos((deg * Math.PI) / 180)),
+    y: Math.round(C.y + C.r * Math.sin((deg * Math.PI) / 180)),
+  });
+  const impacts = [
+    { ...at(-90), label: 'Patents', tag: 'Market' },
+    { ...at(-30), label: 'Policy', tag: 'Government' },
+    { ...at(30), label: 'News', tag: 'Public awareness' },
+    { ...at(90), label: 'Clinical trials', tag: 'Healthcare' },
   ];
-  const paths = [
-    `M ${grant.x} ${grant.y} C 150 380, 200 220, 300 150`,
-    `M 300 150 C 400 90, 520 110, 610 205`,
-    `M ${grant.x} ${grant.y} C 300 470, 420 300, 610 205`,
-    `M 610 205 C 680 250, 720 300, 720 380`,
-    `M ${grant.x} ${grant.y} C 380 560, 520 640, 700 610`,
-    `M 720 380 C 740 460, 730 540, 700 610`,
-    `M ${grant.x} ${grant.y} C 180 640, 300 740, 420 760`,
-    `M 420 760 C 540 780, 640 700, 700 610`,
-  ];
-  const dots = [[205, 330], [470, 120], [380, 380], [660, 280], [440, 590], [610, 690], [250, 700], [560, 470]];
+  const NR = 34; // node radius
+  // End a curve just outside a node, coming in from (fx, fy).
+  const stop = (n: { x: number; y: number }, fx: number, fy: number, gap = NR + 10) => {
+    const dx = fx - n.x, dy = fy - n.y, d = Math.hypot(dx, dy);
+    return { x: Math.round(n.x + (dx / d) * gap), y: Math.round(n.y + (dy / d) * gap) };
+  };
+  const solid = impacts.map((n) => {
+    const c1 = { x: P.x + 150, y: P.y };
+    const c2 = { x: n.x - (n.x - P.x) * 0.35, y: n.y + (P.y - n.y) * 0.12 };
+    const e = stop(n, c2.x, c2.y);
+    return `M ${P.x + NR + 6} ${P.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${e.x} ${e.y}`;
+  });
+  const direct = [impacts[0], impacts[3]].map((n) => {
+    const sy = n.y < G.y ? -1 : 1;
+    const s0 = { x: G.x + 30, y: G.y + sy * 52 };
+    const c1 = { x: 260, y: G.y + sy * 150 };
+    const c2 = { x: n.x - 160, y: n.y };
+    const e = stop(n, c2.x, c2.y);
+    return `M ${s0.x} ${s0.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${e.x} ${e.y}`;
+  });
+  const pill = (x: number, y: number, text: string) => {
+    const w = text.length * 9.6 + 30;
+    return (
+      <g className="pill">
+        <rect x={x - w / 2} y={y - 17} width={w} height={34} rx={17} />
+        <text x={x} y={y + 6} textAnchor="middle">{text}</text>
+      </g>
+    );
+  };
+  const node = (n: { x: number; y: number }, key: string, core = false) => (
+    <g key={key}>
+      <circle cx={n.x} cy={n.y} r={NR + 8} className="node-halo" filter="url(#glow)" />
+      <circle cx={n.x} cy={n.y} r={NR} className="node-fill" />
+      {core && <circle cx={n.x} cy={n.y} r={12} className="node-core" />}
+    </g>
+  );
   return (
-    <svg className="teaser-art" viewBox="0 0 960 900" preserveAspectRatio="xMidYMid slice" role="img"
-      aria-label="Illustration: research grants linked to publications, patents, clinical trials, policy documents and news">
+    <svg className="teaser-art" viewBox="0 0 960 900" preserveAspectRatio="xMidYMid meet" role="img"
+      aria-label="Illustration: grants fund papers, which lead to patents, policy, news and clinical trials; grants also lead directly to some patents and clinical trials">
       <defs>
-        <radialGradient id="blobA" cx="20%" cy="15%" r="70%">
+        <radialGradient id="blobA" cx="15%" cy="20%" r="75%">
           <stop offset="0" stopColor="#c6a991" />
           <stop offset="1" stopColor="#c6a991" stopOpacity="0" />
         </radialGradient>
-        <radialGradient id="blobB" cx="75%" cy="85%" r="60%">
+        <radialGradient id="blobB" cx="80%" cy="85%" r="60%">
           <stop offset="0" stopColor="#e1d2c6" />
           <stop offset="1" stopColor="#e1d2c6" stopOpacity="0" />
         </radialGradient>
-        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="7" />
+        <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="8" />
         </filter>
         <filter id="grain">
           <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
           <feColorMatrix values="0 0 0 0 0.45  0 0 0 0 0.3  0 0 0 0 0.18  0 0 0 0.09 0" />
         </filter>
-        <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <marker id="headSolid" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto">
+          <path d="M0 0 L10 5 L0 10 z" fill="#b08968" />
+        </marker>
+        <marker id="headDash" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
           <path d="M0 0 L10 5 L0 10 z" fill="#7f4700" />
         </marker>
       </defs>
-      <rect width="960" height="900" fill="#efe5dc" />
-      <rect width="960" height="900" fill="url(#blobA)" />
-      <rect width="960" height="900" fill="url(#blobB)" />
-      <rect width="960" height="900" filter="url(#grain)" />
+      <rect x="-400" y="-400" width="1760" height="1700" fill="#efe5dc" />
+      <rect x="-400" y="-400" width="1760" height="1700" fill="url(#blobA)" />
+      <rect x="-400" y="-400" width="1760" height="1700" fill="url(#blobB)" />
+      <rect x="-400" y="-400" width="1760" height="1700" filter="url(#grain)" />
 
-      <g className="halo">{paths.map((d, i) => <path key={i} d={d} filter="url(#glow)" />)}</g>
-      <g className="links">{paths.map((d, i) => <path key={i} d={d} style={{ animationDelay: `${i * 0.4}s` }} />)}</g>
-      <path d="M 700 395 C 620 430, 560 420, 520 380" className="accent-link" markerEnd="url(#arrow)" />
+      {/* ring connecting the downstream impacts */}
+      <circle cx={C.x} cy={C.y} r={C.r} className="ring" />
 
-      {dots.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="5" className="dot" />)}
+      {/* grants -> papers */}
+      <path d={`M ${G.x + NR + 12} ${G.y} L ${P.x - NR - 18} ${P.y}`} className="edge-halo" filter="url(#glow)" />
+      <path d={`M ${G.x + NR + 12} ${G.y} L ${P.x - NR - 18} ${P.y}`} className="edge-main" markerEnd="url(#headSolid)" />
 
-      <g className="node">
-        <circle cx={grant.x} cy={grant.y} r="30" className="node-halo" filter="url(#glow)" />
-        <circle cx={grant.x} cy={grant.y} r="24" className="node-fill" />
-        <circle cx={grant.x} cy={grant.y} r="10" className="node-core" />
-        <text x={grant.x + 40} y={grant.y + 5} className="node-label strong">Grants</text>
-      </g>
-      {outcomes.map((o) => (
-        <g key={o.label} className="node">
-          <circle cx={o.x} cy={o.y} r="22" className="node-halo" filter="url(#glow)" />
-          <circle cx={o.x} cy={o.y} r="17" className="node-fill" />
-          {o.accent && <circle cx={o.x} cy={o.y} r="9" className="node-ring" />}
-          <text x={o.x + 28} y={o.y + 5} className={`node-label${o.accent ? ' accent' : ''}`}>{o.label}</text>
+      {/* papers -> broader impact */}
+      {solid.map((d, i) => <path key={`h${i}`} d={d} className="edge-halo" filter="url(#glow)" />)}
+      {solid.map((d, i) => <path key={`s${i}`} d={d} className="edge-main" markerEnd="url(#headSolid)" />)}
+
+      {/* grants -> patents / clinical trials directly */}
+      {direct.map((d, i) => <path key={`d${i}`} d={d} className="edge-direct" markerEnd="url(#headDash)" />)}
+
+      {node(G, 'g', true)}
+      {node(P, 'p', true)}
+      {impacts.map((n) => node(n, n.label))}
+
+      <text x={G.x} y={G.y + NR + 34} textAnchor="middle" className="node-label strong">Grants</text>
+      <text x={P.x} y={P.y + NR + 34} textAnchor="middle" className="node-label strong">Papers</text>
+      {impacts.map((n) => (
+        <g key={`l${n.label}`}>
+          <text x={n.x} y={n.y + NR + 30} textAnchor="middle" className="node-label">{n.label}</text>
+          {pill(n.x + (n.x > C.x ? 20 : 0), n.y - NR - 26, n.tag)}
         </g>
       ))}
+
+      <text x={G.x} y={845} textAnchor="middle" className="stage">Funding</text>
+      <text x={P.x} y={845} textAnchor="middle" className="stage">Science</text>
+      <text x={C.x} y={845} textAnchor="middle" className="stage">Broader impact</text>
     </svg>
   );
 }
