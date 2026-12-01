@@ -36,15 +36,6 @@ const AFFILIATIONS: { name: string; logo?: string; url?: string }[] = [
   { name: 'Cornell University', url: 'https://www.cornell.edu' },
 ];
 
-const STATS: { value: string; label: string }[] = [
-  { value: '4.6M', label: 'Grants' },
-  { value: '51M', label: 'Papers' },
-  { value: '94M', label: 'Patents' },
-  { value: '685K', label: 'Clinical trials' },
-  { value: '10M', label: 'Policy documents' },
-  { value: '6M', label: 'News articles' },
-];
-
 type MediaItem = {
   kind: string; // e.g. NEWS, MEDIA
   date: string;
@@ -357,13 +348,10 @@ export default function App() {
             <p>
               FtF is built on a global data collection that connects research grants to the many places where
               funded science surfaces. We focus on grants and outcome records from 2000 to 2021, the period
-              covered by all of the data sources.
+              covered by all of the data sources. The resulting dataset contains 4.6 million grants, 51 million
+              papers, 94 million patents, 685,000 clinical trials, 10 million policy documents, and 6 million
+              news articles.
             </p>
-            <ul className="stats">
-              {STATS.map((s) => (
-                <li key={s.label}><span className="stat-value">{s.value}</span><span className="stat-label">{s.label}</span></li>
-              ))}
-            </ul>
             <p>
               <strong>Dimensions</strong> provides global grants, publications, patents, clinical trials, and the
               citation links between them, along with information about principal investigators.{' '}
