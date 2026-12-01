@@ -10,7 +10,7 @@ const TAGLINE = 'Visualising the impacts of science and science funding.';
 const VENUE = 'Nature Human Behaviour';
 const VENUE_STATUS = '(Forthcoming)';
 
-const PAPER_URL = ''; // link to the published paper or preprint
+const PAPER_URL = 'https://arxiv.org/abs/2509.16323'; // link to the published paper or preprint
 const SYSTEM_URL = 'https://fundingthefrontier.com';
 const DEMO_URL = ''; // demo video, if any
 const REPO_URL = ''; // code & data repository, once released
