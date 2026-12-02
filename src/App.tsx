@@ -400,7 +400,7 @@ export default function App() {
 
         <section id="data" className="section">
           <div className="split">
-            <SectionHead n="03" title="Data & Code" lede="From grants to real-world impact, 2000–2021."
+            <SectionHead n="03" title="Data & Code"
               note="Built on Dimensions, Overton, Altmetric and SciSciNet." />
             <div className="split-body">
               <p>
