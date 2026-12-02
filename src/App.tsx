@@ -396,6 +396,62 @@ function CitationBlock() {
 export default function App() {
   const [active, setActive] = React.useState('top');
 
+  // The first screen behaves like a slide: one scroll down (wheel, trackpad, swipe or key) goes
+  // straight to the Paper Summary, and scrolling up from just below it comes back to the top,
+  // so the page never rests half-way between the two.
+  React.useEffect(() => {
+    const nav = () => (document.querySelector('.navbar') as HTMLElement | null)?.offsetHeight ?? 0;
+    const target = () => {
+      const el = document.getElementById('summary');
+      return el ? el.getBoundingClientRect().top + window.scrollY - nav() : window.innerHeight;
+    };
+    let busy = false;
+    const go = (y: number) => {
+      busy = true;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+      window.setTimeout(() => { busy = false; }, 900);
+    };
+    // returns true when it handled the gesture
+    const step = (down: boolean) => {
+      const y = window.scrollY, t = target();
+      if (down && y < t - 2) { go(t); return true; }
+      if (!down && y > 2 && y <= t + 2) { go(0); return true; }
+      return false;
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) < 2 || e.ctrlKey) return;
+      if (busy) { if (window.scrollY < target() + 2) e.preventDefault(); return; }
+      if (step(e.deltaY > 0)) e.preventDefault();
+    };
+    let touchY: number | null = null;
+    const onTouchStart = (e: TouchEvent) => { touchY = e.touches[0]?.clientY ?? null; };
+    const onTouchMove = (e: TouchEvent) => {
+      if (touchY === null) return;
+      const dy = touchY - (e.touches[0]?.clientY ?? touchY);
+      if (Math.abs(dy) < 12) return;
+      if (busy) { e.preventDefault(); return; }
+      if (step(dy > 0)) { e.preventDefault(); touchY = null; }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      const down = ['ArrowDown', 'PageDown', ' '].includes(e.key) && !e.shiftKey;
+      const up = ['ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey);
+      if (!down && !up) return;
+      if (busy || step(down)) e.preventDefault();
+    };
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
+
   React.useEffect(() => {
     const els = NAV.map((n) => document.getElementById(n.id)).filter(Boolean) as HTMLElement[];
     const io = new IntersectionObserver(
