@@ -558,7 +558,7 @@ export default function App() {
             <div className="video-frame">
               <div className="video-ratio">
                 <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${DEMO_VIDEO_ID}?rel=0`}
+                  src={`https://www.youtube.com/embed/${DEMO_VIDEO_ID}?rel=0&playsinline=1`}
                   title="Funding the Frontier video walkthrough"
                   loading="lazy"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
