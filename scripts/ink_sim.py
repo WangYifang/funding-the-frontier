@@ -154,6 +154,12 @@ SCHEMES = {
     'tan': ('#b08968', '#7f4700'),    # the site's theme colours
     'navy': ('#2c4a7e', '#16294a'),   # the policy ink of the multi scheme
 }
+# colour of the surface band per scheme: (top, near the lower edge)
+BAND = {
+    'multi': ((0.60, 0.43, 0.29), (0.71, 0.56, 0.43)),
+    'tan': ((0.60, 0.43, 0.29), (0.71, 0.56, 0.43)),
+    'navy': ((0.12, 0.23, 0.40), (0.24, 0.37, 0.57)),
+}
 
 def render(pos, w, path, width=1400, height=2000, tilt=0.18, top=-0.05, span=1.25, cx=0.5, labels=False, schemes=('multi',)):
     """Render one picture per colour scheme; path may contain {scheme}."""
@@ -191,8 +197,9 @@ def render(pos, w, path, width=1400, height=2000, tilt=0.18, top=-0.05, span=1.2
     swirl = np.kron(swirl, np.ones((8, 8)))[:height, :width]
     swirl = (swirl - swirl.mean()) / (swirl.std() + 1e-9)
     shade = np.clip(rows / np.maximum(edge, 1), 0, 1)                            # lighter towards the lower edge
-    band_col = (np.array([0.60, 0.43, 0.29])[None, None] * (1 - shade[..., None]) + np.array([0.71, 0.56, 0.43])[None, None] * shade[..., None])
-    band_col = band_col * (1 + 0.035 * swirl[..., None])
+    def band_colour(scheme):
+        top_c, low_c = (np.array(c)[None, None] for c in BAND[scheme])
+        return (top_c * (1 - shade[..., None]) + low_c * shade[..., None]) * (1 + 0.035 * swirl[..., None])
     rim = np.exp(-((rows - edge - 2 * feather) / (1.5 * feather)) ** 2)[..., None]   # bright line just under the surface
     for scheme in schemes:
         if scheme == 'multi':
@@ -205,7 +212,7 @@ def render(pos, w, path, width=1400, height=2000, tilt=0.18, top=-0.05, span=1.2
             a = 1 - np.exp(-1.25 * t)                       # how much light the ink blocks
             col = thin + (dense - thin) * np.clip((t - 0.5) / 2.0, 0, 1)
             out = bg * (1 - a) + col * a
-        out = out * (1 - 0.9 * band_a) + band_col * 0.9 * band_a + 0.05 * rim
+        out = out * (1 - 0.9 * band_a) + band_colour(scheme) * 0.9 * band_a + 0.05 * rim
         im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
         if labels:
             from PIL import ImageDraw, ImageFont
