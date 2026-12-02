@@ -127,13 +127,13 @@ a { color: var(--amber); }
 .heart { color: var(--tan); font-size: 0.7em; margin-left: 1px; }
 .section .footnote { margin-top: -8px; font-size: 14px; color: var(--ink-soft); }
 .talks { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--line); }
-.talks li { display: grid; grid-template-columns: 180px 110px minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 30px 0; border-bottom: 1px solid var(--line); }
+.talks li { display: grid; grid-template-columns: 180px 110px minmax(0, 1fr); align-items: center; gap: 24px; padding: 30px 0; border-bottom: 1px solid var(--line); }
 .talk-logo { height: 44px; display: flex; align-items: center; }
 .talk-logo img { display: block; width: auto; max-width: 160px; filter: brightness(0); opacity: 0.45; }
 .talk-date { font-family: 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 15px; color: #8a8580; }
-.talk-title { font-size: 18px; font-weight: 500; line-height: 1.4; color: var(--ink); }
-.talk-title a { color: inherit; text-decoration: none; }
-.talk-venue { font-size: 16px; color: var(--ink-soft); text-align: right; }
+.talk-venue { font-size: 18px; font-weight: 500; color: var(--ink); }
+.talk-venue a { color: inherit; text-decoration: none; }
+.talk-venue a:hover { color: var(--amber); }
 .muted { color: var(--ink-soft) !important; }
 
 
@@ -192,7 +192,6 @@ a { color: var(--amber); }
   .affiliations img { height: 26px; }
   .media-grid { grid-template-columns: minmax(0, 1fr); }
   .talks li { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 22px 0; }
-  .talk-venue { text-align: left; }
   .footer-bar-inner { flex-wrap: wrap; gap: 14px 24px; }
   .footer-copy { margin-left: 0; width: 100%; }
   .audience-grid { grid-template-columns: repeat(2, 1fr); }

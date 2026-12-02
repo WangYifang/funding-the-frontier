@@ -97,25 +97,22 @@ const MEDIA: MediaItem[] = [
 ];
 
 // Invited presentations. Logos live in public/venues/ and are shown in grey.
-type Talk = { date: string; title: string; venue: string; logo?: string; logoH?: number; url?: string };
+type Talk = { date: string; venue: string; logo?: string; logoH?: number; url?: string };
 const TALKS: Talk[] = [
   {
     date: 'Jul 2026',
-    title: 'Funding the Frontier: Visualizing the Broad Impact of Science and Science Funding',
     venue: 'IC2S2 2026, Burlington, VT',
     logo: 'venues/ic2s2.png',
     logoH: 38,
   },
   {
     date: 'Jun 2026',
-    title: 'Funding the Frontier: Visualizing the Broad Impact of Science and Science Funding',
     venue: 'NetSci 2026, Cambridge, MA',
     logo: 'venues/netsci.png',
     logoH: 40,
   },
   {
     date: '2024',
-    title: 'Funding the Frontier: Visualizing the Broad Impact of Science Funding',
     venue: 'ICSSI 2024, National Academy of Sciences, Washington, DC',
     logo: 'venues/icssi.svg',
     logoH: 20,
@@ -524,8 +521,7 @@ export default function App() {
                     )}
                   </div>
                   <span className="talk-date">{t.date}</span>
-                  <span className="talk-title">{t.url ? <a href={t.url} {...ext}>{t.title}</a> : t.title}</span>
-                  <span className="talk-venue">{t.venue}</span>
+                  <span className="talk-venue">{t.url ? <a href={t.url} {...ext}>{t.venue}</a> : t.venue}</span>
                 </li>
               ))}
             </ul>
