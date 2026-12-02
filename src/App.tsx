@@ -407,10 +407,8 @@ export default function App() {
             <div className="split-body">
               <p>
                 FtF is built on a global data collection that connects research grants to the many places where
-                funded science surfaces. We focus on grants and outcome records from 2000 to 2021, the period
-                covered by all of the data sources. The resulting dataset contains 4.6 million grants, 51 million
-                papers, 94 million patents, 685,000 clinical trials, 10 million policy documents, and 6 million
-                news articles.
+              funded science surfaces. In total, it covers 4.6 million grants, 51 million papers, 94 million
+              patents, 685,000 clinical trials, 10 million policy documents, and 6 million news articles.
               </p>
               <p>
                 <strong>Dimensions</strong> provides global grants, publications, patents, clinical trials, and the
