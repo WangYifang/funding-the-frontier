@@ -119,7 +119,9 @@ a { color: var(--amber); }
 .video-inner { max-width: 1280px; margin: 0 auto; }
 .video-section .eyebrow { color: rgba(255, 255, 255, 0.8); }
 .video-section h2 { color: #fff; margin-bottom: clamp(32px, 4vw, 56px); }
-.video-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: var(--ink); border: 6px solid #fff; box-shadow: 0 30px 60px rgba(76, 46, 20, 0.22); }
+/* White mat around the player; the inner box stays exactly 16:9 so YouTube adds no black bars. */
+.video-frame { padding: 6px; background: #fff; border-radius: 20px; box-shadow: 0 30px 60px rgba(76, 46, 20, 0.22); }
+.video-frame .video-ratio { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #fff; }
 .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .muted { color: var(--ink-soft) !important; }
 
