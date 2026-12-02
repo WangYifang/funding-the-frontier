@@ -74,12 +74,16 @@ a { color: var(--amber); }
 @keyframes flow { to { stroke-dashoffset: -120; } }
 /* Ink cover */
 .ink-art path { fill: none; stroke-linecap: round; }
-.ink-ripples ellipse { fill: none; stroke: #fff; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ripple 6.4s ease-out infinite; opacity: 0; }
+.ink-ripples-intro ellipse { fill: none; vector-effect: non-scaling-stroke; }
+.ink-ripples ellipse { fill: none; stroke: #fff; stroke-width: 2; transform-box: fill-box; transform-origin: center; opacity: 0; }
+.ink-settled .ink-ripples ellipse { animation: ripple 6.4s ease-out infinite; }
+.ink-settled .ink-ripples-intro { display: none; }
+.ink-playing .ink-label { opacity: 0; }
+.ink-label { transition: opacity 1.4s ease-out; }
+.ink-art.ink-ready .ink-label { opacity: 1; }
 @keyframes ripple { 0% { transform: scale(0.15); opacity: 0.9; } 100% { transform: scale(2.6); opacity: 0; } }
-.ink-fall { animation: ink-fall 3.2s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
-@keyframes ink-fall { from { opacity: 0; transform: translateY(-26px); } to { opacity: 1; transform: none; } }
 .ink-label { paint-order: stroke; stroke: rgba(248, 244, 242, 0.85); stroke-width: 5px; stroke-linejoin: round; }
-@media (prefers-reduced-motion: reduce) { .teaser-art .links path, .ink-ripples ellipse, .ink-fall { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .teaser-art .links path, .ink-settled .ink-ripples ellipse { animation: none; } }
 
 .teaser-right { display: flex; flex-direction: column; justify-content: space-between; padding: 0 56px 0 96px; background: #fff; }
 .teaser-copy { margin: auto 0; padding: 60px 0; }

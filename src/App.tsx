@@ -282,10 +282,12 @@ function Teaser({ bg = false }: { bg?: boolean }) {
    =================================================================== */
 
 /* Cover illustration: the "ripple" metaphor. A grant is a drop of ink falling
-   into water: it sends ripples across the surface, blooms into papers, and its
-   tendrils keep sinking and spreading into patents, policy, news and clinical
-   trials. Some ink also falls straight from the grant to patents and trials.
-   Drawn as a brown ink-in-water study in the system palette. */
+   into water: it sends ripples across the surface, sinks and blooms into papers,
+   and its tendrils keep sinking and spreading into patents, policy, news and
+   clinical trials. Some ink also falls straight from the grant to patents and
+   trials. Drawn as a brown ink-in-water study in the system palette.
+
+   The intro plays as a slow-motion capture, driven by simple physics (see INK_PHYSICS). */
 type InkPt = { x: number; y: number };
 
 // Small seeded RNG so the ink looks organic but renders the same every time.
@@ -299,11 +301,11 @@ function inkRng(seed: number) {
   };
 }
 
-type Strand = { d: string; w: number; o: number; delay: number; c: string };
 const INK_COLORS = ['#4f2d00', '#6b3c00', '#7f4700', '#8f5a2a', '#a5713f'];
+type Strand = { d: string; w: number; o: number; c: string; len: number; lag: number };
 
 // A bundle of wavy strands from a to b; `bow` bends the bundle sideways.
-function inkBundle(rand: () => number, a: InkPt, b: InkPt, n: number, bow: number, spread: number, wMax: number, delay: number): Strand[] {
+function inkBundle(rand: () => number, a: InkPt, b: InkPt, n: number, bow: number, spread: number, wMax: number): Strand[] {
   const out: Strand[] = [];
   const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
   const nx = -dy / len, ny = dx / len;
@@ -319,8 +321,10 @@ function inkBundle(rand: () => number, a: InkPt, b: InkPt, n: number, bow: numbe
       d: `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${e.x.toFixed(1)} ${e.y.toFixed(1)}`,
       w: 0.3 + Math.pow(rand(), 2.2) * wMax,
       o: 0.18 + rand() * 0.55,
-      delay: delay + rand() * 0.6,
       c: INK_COLORS[Math.floor(rand() * INK_COLORS.length)],
+      len: len * (1.05 + Math.abs(bow) / len * 0.6),
+      // filaments of one plume do not all lead equally: a small spread in arrival time
+      lag: rand() * 0.35,
     });
   }
   return out;
@@ -350,22 +354,42 @@ function inkCap(rand: () => number, c: InkPt, size: number, arches: number) {
   return { paths, tips };
 }
 
+/* Physics behind the slow-motion intro. Times are in slowed-down seconds; lengths in
+   SVG units.
+   1. Free fall: the drop falls under gravity, y(t) = y0 + g t^2 / 2, until it meets the surface.
+   2. Ripples: capillary-gravity waves leave the impact at a roughly constant speed c,
+      r(t) = c t. Wave energy spreads over a growing circle and is damped by viscosity,
+      so amplitude ~ exp(-t / tau) / sqrt(r).
+   3. Sinking ink: dense ink behaves like a negatively buoyant "thermal" (a vortex ring).
+      For a thermal the front depth grows as z(t) = K sqrt(t), so it sinks fast at first and
+      keeps slowing down. Its ring radius grows with depth (R ~ alpha z, entrainment).
+   4. Breakup: when the ring reaches PAPERS it goes unstable (Rayleigh-Taylor) and splits
+      into smaller thermals, each again following z = K' sqrt(t).
+   5. Thin drips that leave the drop directly reach terminal (Stokes) velocity almost at
+      once, so they sink at a constant speed: z(t) = v (t - t0).
+   6. Molecular diffusion blurs everything behind the fronts: sigma(t) = sqrt(2 D t), so the
+      soft dye clouds fade in with sqrt(t). */
+const INK_PHYSICS = {
+  dropFrom: -60, // where the drop starts, above the visible water
+  g: 420, // free-fall acceleration (units / s^2)
+  rippleSpeed: 0.95, // ring scale per second (r = c t)
+  rippleDamp: 2.4, // viscous decay time (s)
+  rippleGap: 0.42, // spacing of the wave train (s)
+  Ktrunk: 190, // thermal coefficient for the main plume, z = K sqrt(t)
+  Kbranch: 260, // thermals after the breakup at PAPERS
+  Kleaf: 160, // late, slow sub-thermals (products, drugs, loose wisps)
+  vDrip: 170, // terminal velocity of the thin direct drips
+  ringRelax: 1.1, // how fast a vortex ring opens up after it forms (s)
+  D: 0.12, // diffusion constant for the soft dye clouds (normalised)
+  timeScale: 0.8, // < 1 means slow motion: 1 real second shows 0.62 s of physics
+};
+
+const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+
 function InkTeaser({ bg = false }: { bg?: boolean }) {
   const p = bg ? 'bgink-' : 'ink-';
-  const animate = typeof window === 'undefined' || !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const svgRef = React.useRef<SVGSVGElement>(null);
-  // Chrome can keep a blank paint of the displacement filter from the first frames
-  // (while the fall-in animation runs); nudging the filter region forces a repaint.
-  const repaintInk = React.useCallback(() => {
-    const f = svgRef.current?.querySelector<SVGFilterElement>(`#${p}wisp`);
-    if (!f) return;
-    f.setAttribute('x', '-101');
-    requestAnimationFrame(() => f.setAttribute('x', '-100'));
-  }, [p]);
-  React.useEffect(() => {
-    const t = window.setTimeout(repaintInk, 120);
-    return () => window.clearTimeout(t);
-  }, [repaintInk]);
+  const reduce = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const animate = !bg && !reduce;
 
   const D = { x: 430, y: 120 }; // where the grant drops into the water
   const N = {
@@ -378,56 +402,168 @@ function InkTeaser({ bg = false }: { bg?: boolean }) {
     drugs: { x: 215, y: 860 },
   };
 
+  // Groups of strands, each with the law that moves its front.
+  type Law = 'trunk' | 'branch' | 'drip' | 'leaf';
+  type Group = { key: string; law: Law; after: string | null; strands: Strand[] };
+  type Cap = { key: string; at: InkPt; size: number; arrives: string; paths: ReturnType<typeof inkCap>['paths']; tips: ReturnType<typeof inkCap>['tips'] };
+
   const art = React.useMemo(() => {
     const rand = inkRng(20261201);
-    const strands: Strand[] = [
-      // the falling drop: grant -> papers
-      ...inkBundle(rand, D, N.papers, 21, 14, 40, 3.2, 0),
-      // papers bloom outward into broader impact
-      ...inkBundle(rand, N.papers, N.patents, 19, 60, 70, 2.4, 0.9),
-      ...inkBundle(rand, N.papers, N.policy, 19, -55, 70, 2.4, 1.0),
-      ...inkBundle(rand, N.papers, N.news, 19, -40, 64, 2.2, 1.1),
-      ...inkBundle(rand, N.papers, N.trials, 19, 35, 64, 2.2, 1.2),
-      // some ink falls straight from the grant to patents and clinical trials
-      ...inkBundle(rand, D, N.patents, 6, 130, 22, 1.2, 0.4),
-      ...inkBundle(rand, D, N.trials, 6, 210, 22, 1.1, 0.5),
-      // the trail keeps sinking: patents -> products, trials -> drugs
-      ...inkBundle(rand, N.patents, N.products, 11, 18, 18, 1.2, 2.0),
-      ...inkBundle(rand, N.trials, N.drugs, 11, 20, 18, 1.2, 2.1),
-      // loose wisps that drift off on their own
-      ...inkBundle(rand, N.policy, { x: 870, y: 640 }, 5, -30, 20, 0.9, 2.0),
-      ...inkBundle(rand, N.news, { x: 760, y: 860 }, 5, -24, 20, 0.9, 2.1),
-      ...inkBundle(rand, N.papers, { x: 600, y: 230 }, 4, 30, 16, 0.8, 1.4),
-      ...inkBundle(rand, D, { x: 150, y: 250 }, 4, 40, 14, 0.8, 0.3),
+    const groups: Group[] = [
+      { key: 'trunk', law: 'trunk', after: null, strands: inkBundle(rand, D, N.papers, 21, 14, 40, 3.2) },
+      { key: 'patents', law: 'branch', after: 'trunk', strands: inkBundle(rand, N.papers, N.patents, 19, 60, 70, 2.4) },
+      { key: 'policy', law: 'branch', after: 'trunk', strands: inkBundle(rand, N.papers, N.policy, 19, -55, 70, 2.4) },
+      { key: 'news', law: 'branch', after: 'trunk', strands: inkBundle(rand, N.papers, N.news, 19, -40, 64, 2.2) },
+      { key: 'trials', law: 'branch', after: 'trunk', strands: inkBundle(rand, N.papers, N.trials, 19, 35, 64, 2.2) },
+      { key: 'dripPatents', law: 'drip', after: null, strands: inkBundle(rand, D, N.patents, 6, 130, 22, 1.2) },
+      { key: 'dripTrials', law: 'drip', after: null, strands: inkBundle(rand, D, N.trials, 6, 210, 22, 1.1) },
+      { key: 'products', law: 'leaf', after: 'patents', strands: inkBundle(rand, N.patents, N.products, 11, 18, 18, 1.2) },
+      { key: 'drugs', law: 'leaf', after: 'trials', strands: inkBundle(rand, N.trials, N.drugs, 11, 20, 18, 1.2) },
+      { key: 'wispPolicy', law: 'leaf', after: 'policy', strands: inkBundle(rand, N.policy, { x: 870, y: 640 }, 5, -30, 20, 0.9) },
+      { key: 'wispNews', law: 'leaf', after: 'news', strands: inkBundle(rand, N.news, { x: 760, y: 860 }, 5, -24, 20, 0.9) },
+      { key: 'wispPapers', law: 'leaf', after: 'trunk', strands: inkBundle(rand, N.papers, { x: 600, y: 230 }, 4, 30, 16, 0.8) },
+      { key: 'wispDrop', law: 'drip', after: null, strands: inkBundle(rand, D, { x: 150, y: 250 }, 4, 40, 14, 0.8) },
     ];
-    const caps = [
-      { at: N.papers, size: 64, n: 16, delay: 0.8 },
-      { at: N.patents, size: 36, n: 10, delay: 1.7 },
-      { at: N.policy, size: 38, n: 10, delay: 1.8 },
-      { at: N.news, size: 36, n: 10, delay: 1.9 },
-      { at: N.trials, size: 36, n: 10, delay: 2.0 },
-      { at: N.products, size: 20, n: 5, delay: 2.6 },
-      { at: N.drugs, size: 20, n: 5, delay: 2.7 },
-    ].map((c) => ({ ...c, ...inkCap(rand, c.at, c.size, c.n) }));
-    return { strands, caps };
+    const caps: Cap[] = [
+      { key: 'papers', at: N.papers, size: 64, n: 16, arrives: 'trunk' },
+      { key: 'patents', at: N.patents, size: 36, n: 10, arrives: 'patents' },
+      { key: 'policy', at: N.policy, size: 38, n: 10, arrives: 'policy' },
+      { key: 'news', at: N.news, size: 36, n: 10, arrives: 'news' },
+      { key: 'trials', at: N.trials, size: 36, n: 10, arrives: 'trials' },
+      { key: 'products', at: N.products, size: 20, n: 5, arrives: 'products' },
+      { key: 'drugs', at: N.drugs, size: 20, n: 5, arrives: 'drugs' },
+    ].map((c) => ({ key: c.key, at: c.at, size: c.size, arrives: c.arrives, ...inkCap(rand, c.at, c.size, c.n) }));
+
+    // Timeline from the laws above: when the drop hits the water, and when each front arrives.
+    const P = INK_PHYSICS;
+    const tImpact = Math.sqrt((2 * (D.y - P.dropFrom)) / P.g);
+    const K: Record<Law, number> = { trunk: P.Ktrunk, branch: P.Kbranch, leaf: P.Kleaf, drip: 0 };
+    const start: Record<string, number> = {};
+    const arrive: Record<string, number> = {};
+    const groupLen = (g: Group) => g.strands.reduce((m, s) => Math.max(m, s.len), 0);
+    // resolve in dependency order (groups are listed parents-first)
+    for (const g of groups) {
+      const t0 = g.after ? arrive[g.after] : tImpact;
+      start[g.key] = t0;
+      const L = groupLen(g);
+      arrive[g.key] = g.law === 'drip' ? t0 + L / P.vDrip : t0 + (L / K[g.law]) ** 2; // z = K sqrt(t)  =>  t = (L / K)^2
+    }
+    const tEnd = Math.max(...Object.values(arrive)) + 3;
+    return { groups, caps, tImpact, start, arrive, K, tEnd };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const labels: { at: InkPt; text: string; kind?: 'strong' | 'accent'; dx?: number; dy?: number }[] = [
-    { at: D, text: 'Grants', kind: 'strong', dx: 26, dy: -18 },
-    { at: N.papers, text: 'Papers', kind: 'strong', dx: 92, dy: 6 },
-    { at: N.patents, text: 'Patents', kind: 'accent', dx: 62, dy: 6 },
-    { at: N.policy, text: 'Policy', dx: 66, dy: 6 },
-    { at: N.news, text: 'News', dx: 62, dy: 6 },
-    { at: N.trials, text: 'Clinical trials', kind: 'accent', dx: 62, dy: 6 },
+  // Front position (0..1 of a strand's length) at physics time t.
+  const front = React.useCallback((g: Group, s: Strand, t: number) => {
+    const t0 = art.start[g.key] + s.lag * (g.law === 'trunk' ? 0.25 : 1);
+    const dt = t - t0;
+    if (dt <= 0) return 0;
+    const z = g.law === 'drip' ? INK_PHYSICS.vDrip * dt : art.K[g.law] * Math.sqrt(dt);
+    return clamp01(z / s.len);
+  }, [art]);
+
+  const svgRef = React.useRef<SVGSVGElement>(null);
+
+  // Slow-motion playback: write each frame straight to the DOM (no React re-render).
+  React.useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const P = INK_PHYSICS;
+    const strandEls = Array.from(svg.querySelectorAll<SVGPathElement>('[data-g]'));
+    const capEls = Array.from(svg.querySelectorAll<SVGGElement>('[data-cap]'));
+    const ringEls = Array.from(svg.querySelectorAll<SVGGElement>('[data-ring]'));
+    const veilEls = Array.from(svg.querySelectorAll<SVGGElement>('[data-veil]'));
+    const cloudEls = Array.from(svg.querySelectorAll<SVGEllipseElement>('[data-cloud]'));
+    const pool = svg.querySelector<SVGEllipseElement>('[data-pool]');
+    const drop = svg.querySelector<SVGGElement>('[data-drop]');
+    const wisp = svg.querySelector<SVGFilterElement>(`#${p}wisp`);
+    const byKey = Object.fromEntries(art.groups.map((g) => [g.key, g]));
+
+    const draw = (t: number) => {
+      // 1. free fall
+      const yDrop = Math.min(D.y, P.dropFrom + 0.5 * P.g * t * t);
+      drop?.setAttribute('transform', `translate(0 ${(yDrop - D.y).toFixed(2)})`);
+      // 2. ripples: r = c t, amplitude ~ exp(-t/tau) / sqrt(r)
+      ringEls.forEach((el, i) => {
+        const tr = t - art.tImpact - i * P.rippleGap;
+        if (tr <= 0) { el.setAttribute('opacity', '0'); return; }
+        const r = 0.12 + P.rippleSpeed * tr;
+        const a = Math.min(1, Math.exp(-tr / P.rippleDamp) / Math.sqrt(r / 0.35));
+        el.setAttribute('transform', `translate(${D.x} ${D.y}) scale(${r.toFixed(3)}) translate(${-D.x} ${-D.y})`);
+        el.setAttribute('opacity', a.toFixed(3));
+      });
+      // 3-5. sinking fronts
+      strandEls.forEach((el) => {
+        const g = byKey[el.dataset.g as string];
+        const s = g.strands[Number(el.dataset.i)];
+        el.setAttribute('stroke-dashoffset', (1 - front(g, s, t)).toFixed(4));
+      });
+      // vortex rings open up once their plume arrives: s = 1 - exp(-dt / relax)
+      capEls.forEach((el) => {
+        const dt = t - art.arrive[el.dataset.cap as string] + 0.35;
+        const s = dt <= 0 ? 0 : 1 - Math.exp(-dt / P.ringRelax);
+        const c = art.caps.find((k) => k.arrives === el.dataset.cap)!;
+        el.setAttribute('opacity', s.toFixed(3));
+        el.setAttribute('transform', `translate(${c.at.x} ${c.at.y - (1 - s) * 18}) scale(${(0.35 + 0.65 * s).toFixed(3)}) translate(${-c.at.x} ${-c.at.y})`);
+      });
+      // 6. diffusion: dye spreads behind each front, sigma ~ sqrt(2 D (t - t_pass))
+      const sig = (since: number) => (since <= 0 ? 0 : clamp01(Math.sqrt(2 * P.D * since)));
+      veilEls.forEach((el) => {
+        const g = byKey[el.dataset.veil as string];
+        const lead = g.strands.reduce((m, s) => Math.max(m, front(g, s, t)), 0);
+        el.setAttribute('opacity', (0.5 * sig(t - art.start[g.key])).toFixed(3));
+        el.querySelectorAll('path').forEach((ph) => ph.setAttribute('stroke-dashoffset', (1 - lead).toFixed(4)));
+      });
+      cloudEls.forEach((el) => {
+        el.setAttribute('opacity', (0.55 * sig(t - art.arrive[el.dataset.cloud as string])).toFixed(3));
+      });
+      pool?.setAttribute('opacity', clamp01((t - art.tImpact) * 1.6).toFixed(3));
+    };
+
+    if (!animate) { draw(art.tEnd); return; }
+    // ?inkt=<seconds> freezes the intro at that physics time (handy for checking frames)
+    const freeze = new URLSearchParams(window.location.search).get('inkt');
+    if (freeze !== null) { draw(Number(freeze)); svg.classList.add('ink-ready'); return; }
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const t = ((now - t0) / 1000) * P.timeScale;
+      draw(t);
+      if (t < art.tEnd) raf = requestAnimationFrame(tick);
+      else {
+        // hand the surface over to the gentle looping ripples
+        svg.classList.add('ink-settled');
+        // Chrome can keep a stale paint of the displacement filter; nudge it once
+        wisp?.setAttribute('x', '-101');
+        requestAnimationFrame(() => wisp?.setAttribute('x', '-100'));
+      }
+    };
+    draw(0);
+    // labels fade in on the physics timeline (their transition-delay is set from it)
+    requestAnimationFrame(() => svg.classList.add('ink-ready'));
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [animate, art, front, p, D.x, D.y]);
+
+  const labels: { at: InkPt; text: string; kind?: 'strong' | 'accent'; dx?: number; dy?: number; key: string }[] = [
+    { key: 'trunk', at: D, text: 'Grants', kind: 'strong', dx: 26, dy: -18 },
+    { key: 'trunk', at: N.papers, text: 'Papers', kind: 'strong', dx: 92, dy: 6 },
+    { key: 'patents', at: N.patents, text: 'Patents', kind: 'accent', dx: 62, dy: 6 },
+    { key: 'policy', at: N.policy, text: 'Policy', dx: 66, dy: 6 },
+    { key: 'news', at: N.news, text: 'News', dx: 62, dy: 6 },
+    { key: 'trials', at: N.trials, text: 'Clinical trials', kind: 'accent', dx: 62, dy: 6 },
   ];
-  const minor: { at: InkPt; text: string }[] = [
-    { at: N.products, text: 'Products' },
-    { at: N.drugs, text: 'Drugs' },
+  const minor: { at: InkPt; text: string; key: string }[] = [
+    { key: 'products', at: N.products, text: 'Products' },
+    { key: 'drugs', at: N.drugs, text: 'Drugs' },
   ];
+  // Labels appear as their ink arrives (CSS transition-delay from the physics timeline).
+  const labelDelay = (key: string, isGrant = false) =>
+    animate ? { transitionDelay: `${((isGrant ? art.tImpact : art.arrive[key]) / INK_PHYSICS.timeScale).toFixed(2)}s` } : undefined;
 
   return (
-    <svg ref={svgRef} className="teaser-art ink-art" viewBox="0 0 960 900" preserveAspectRatio={bg ? 'xMidYMid slice' : 'xMidYMid meet'}
+    <svg ref={svgRef} className={`teaser-art ink-art${animate ? ' ink-playing' : ' ink-settled'}`} viewBox="0 0 960 900"
+      preserveAspectRatio={bg ? 'xMidYMid slice' : 'xMidYMid meet'}
       role={bg ? undefined : 'img'} aria-hidden={bg || undefined}
       aria-label={bg ? undefined : 'Illustration: a grant falls like a drop of ink into water, rippling outward and spreading into papers, patents, policy, news and clinical trials'}>
       <defs>
@@ -452,7 +588,6 @@ function InkTeaser({ bg = false }: { bg?: boolean }) {
         </filter>
         {/* turns clean curves into wispy, ink-in-water filaments */}
         <filter id={`${p}wisp`} filterUnits="userSpaceOnUse" x="-100" y="-100" width="1160" height="1100">
-          {/* note: animating baseFrequency here blanks the filter in Chrome, so it stays static */}
           <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="2" seed="3" result="noise" />
           <feDisplacementMap in="SourceGraphic" in2="noise" scale="30" xChannelSelector="R" yChannelSelector="G" result="d" />
           <feGaussianBlur in="d" stdDeviation="0.55" result="b" />
@@ -466,38 +601,49 @@ function InkTeaser({ bg = false }: { bg?: boolean }) {
       <rect x="-400" y="-400" width="1760" height="1700" fill={`url(#${p}water)`} />
       <rect x="-400" y="-400" width="1760" height="1700" filter={`url(#${p}caustics)`} opacity="0.55" />
 
-      {/* ink pooled on the surface where the drop landed */}
-      <ellipse cx={D.x} cy={D.y - 70} rx="420" ry="105" fill={`url(#${p}pool)`} filter={`url(#${p}soft)`} />
+      {/* ink spreading on the surface where the drop landed */}
+      <ellipse data-pool cx={D.x} cy={D.y - 70} rx="420" ry="105" fill={`url(#${p}pool)`} filter={`url(#${p}soft)`} opacity={animate ? 0 : 1} />
       <rect x="-400" y="-400" width="1760" height={D.y + 400 - 6} fill="#efe3d8" opacity="0.25" />
 
-      {/* ripples spreading across the surface */}
+      {/* impact ripples (driven by the physics loop), then a gentle looping swell */}
+      <g className="ink-ripples-intro">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <g key={i} data-ring opacity="0">
+            <ellipse cx={D.x} cy={D.y} rx="150" ry="20" stroke="#fff" strokeWidth="3" />
+            <ellipse cx={D.x} cy={D.y + 2} rx="150" ry="20" stroke="#b08968" strokeOpacity="0.5" strokeWidth="1.2" />
+          </g>
+        ))}
+      </g>
       <g className="ink-ripples">
         {[0, 1, 2, 3].map((i) => (
           <ellipse key={i} cx={D.x} cy={D.y} rx="150" ry="20" style={{ animationDelay: `${i * 1.6}s` }} />
         ))}
       </g>
 
-      {/* translucent dye trailing behind the filaments */}
-      <g filter={`url(#${p}soft)`} opacity="0.5">
-        {art.strands.filter((_, i) => i % 5 === 0).map((s, i) => (
-          <path key={i} d={s.d} stroke="#b08968" strokeOpacity="0.22" strokeWidth={10 + (i % 4) * 5} />
+      {/* translucent dye trailing behind the filaments (diffusion) */}
+      <g filter={`url(#${p}soft)`}>
+        {art.groups.map((g) => (
+          <g key={g.key} data-veil={g.key} opacity={animate ? 0 : 0.5}>
+            {g.strands.filter((_, i) => i % 5 === 0).map((s, i) => (
+              <path key={i} d={s.d} pathLength={1} strokeDasharray="1 1" strokeDashoffset={animate ? 1 : 0}
+                stroke="#b08968" strokeOpacity="0.22" strokeWidth={10 + (i % 4) * 5} />
+            ))}
+          </g>
+        ))}
+        {art.caps.map((c) => (
+          <ellipse key={c.key} data-cloud={c.arrives} cx={c.at.x} cy={c.at.y + c.size * 0.15} rx={c.size * 1.25} ry={c.size * 0.75}
+            fill="#c6a991" opacity={animate ? 0 : 0.55} />
         ))}
       </g>
 
-      {/* soft cloud under the ink, like dye diffusing */}
-      <g filter={`url(#${p}soft)`} opacity="0.55">
-        {art.caps.map((c, i) => <ellipse key={i} cx={c.at.x} cy={c.at.y + c.size * 0.15} rx={c.size * 1.25} ry={c.size * 0.75} fill="#c6a991" />)}
-      </g>
-
-      {/* animations live on this wrapper: Chrome does not repaint a filtered group when its children animate */}
-      <g className={animate ? 'ink-fall' : undefined} onAnimationEnd={repaintInk}>
       <g filter={`url(#${p}wisp)`}>
-        {art.strands.map((s, i) => (
-          <path key={i} d={s.d} pathLength={1} stroke={s.c} strokeWidth={s.w} strokeOpacity={s.o}
-            />
-        ))}
-        {art.caps.map((c, i) => (
-          <g key={i}>
+        {art.groups.map((g) => g.strands.map((s, i) => (
+          <path key={`${g.key}${i}`} data-g={g.key} data-i={i} d={s.d} pathLength={1}
+            strokeDasharray="1 1" strokeDashoffset={animate ? 1 : 0}
+            stroke={s.c} strokeWidth={s.w} strokeOpacity={s.o} />
+        )))}
+        {art.caps.map((c) => (
+          <g key={c.key} data-cap={c.arrives} opacity={animate ? 0 : 1}>
             {c.paths.map((a, j) => (
               <path key={j} d={a.d} stroke="#6b3c00" strokeWidth={a.w} strokeOpacity={a.o}
                 style={a.fill ? { fill: '#a5713f', fillOpacity: 0.1 } : undefined} />
@@ -506,20 +652,22 @@ function InkTeaser({ bg = false }: { bg?: boolean }) {
           </g>
         ))}
       </g>
-      </g>
 
-      {/* the drop itself */}
-      <circle cx={D.x} cy={D.y} r="9" fill="#5a3300" />
-      <circle cx={D.x} cy={D.y} r="16" fill="none" stroke="#fff" strokeOpacity="0.8" strokeWidth="2" />
+      {/* the drop itself, falling into the water */}
+      <g data-drop>
+        <circle cx={D.x} cy={D.y} r="9" fill="#5a3300" />
+        <circle cx={D.x} cy={D.y} r="16" fill="none" stroke="#fff" strokeOpacity="0.8" strokeWidth="2" />
+      </g>
 
       <rect x="-400" y="-400" width="1760" height="1700" filter={`url(#${p}grain)`} />
 
-      {!bg && labels.map((l) => (
-        <text key={l.text} x={l.at.x + (l.dx ?? 40)} y={l.at.y + (l.dy ?? 5)}
+      {!bg && labels.map((l, i) => (
+        <text key={l.text} x={l.at.x + (l.dx ?? 40)} y={l.at.y + (l.dy ?? 5)} style={labelDelay(l.key, i === 0)}
           className={`node-label ink-label${l.kind ? ` ${l.kind}` : ''}`}>{l.text}</text>
       ))}
       {!bg && minor.map((m) => (
-        <text key={m.text} x={m.at.x} y={m.at.y + 40} textAnchor="middle" className="minor-label ink-label">{m.text}</text>
+        <text key={m.text} x={m.at.x} y={m.at.y + 40} textAnchor="middle" style={labelDelay(m.key)}
+          className="minor-label ink-label">{m.text}</text>
       ))}
     </svg>
   );
