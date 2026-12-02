@@ -648,7 +648,6 @@ export default function App() {
       <div className="footer-bar">
         <div className="footer-bar-inner">
           <Wordmark />
-          <a href={SYSTEM_URL} className="footer-link" {...ext}>Open the system ↗</a>
           <span className="footer-copy">© 2024–{new Date().getFullYear()} Funding the Frontier.</span>
         </div>
       </div>
