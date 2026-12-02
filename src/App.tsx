@@ -428,8 +428,8 @@ export default function App() {
                 the main plots are freely available for download.
               </p>
               <div className="actions">
-                <Button href={REPO_URL} variant="solid" icon="⤓">Download code &amp; data</Button>
-                <Button href={SYSTEM_URL} variant="outline">Open fundingthefrontier.com</Button>
+                {/* Placeholder until REPO_URL is set: stays on this section. */}
+                <Button href={REPO_URL || '#data'} variant="outline" icon="⤓">Download code &amp; data</Button>
               </div>
             </div>
           </div>
