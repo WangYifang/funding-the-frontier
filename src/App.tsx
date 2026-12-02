@@ -30,12 +30,13 @@ const AUTHORS = [
 
 // Affiliation logos. Put an image in public/logos/ and set `logo` to show it;
 // without one, the name is shown as a placeholder wordmark.
-const AFFILIATIONS: { name: string; logo?: string; url?: string }[] = [
-  { name: 'Northwestern University', url: 'https://www.northwestern.edu' },
-  { name: 'Florida State University', url: 'https://www.fsu.edu' },
-  { name: 'Tongji University', url: 'https://www.tongji.edu.cn' },
-  { name: 'Cornell University', url: 'https://www.cornell.edu' },
-];
+// h: display height in px, tuned so the four marks look the same size.
+const AFFILIATIONS: { name: string; logo?: string; url?: string; h?: number }[] = [
+  { name: 'Northwestern University', logo: 'logos/northwestern.png', h: 34, url: 'https://www.northwestern.edu' },
+  { name: 'Florida State University', logo: 'logos/fsu.png', h: 22, url: 'https://www.fsu.edu' },
+  { name: 'Cornell University', logo: 'logos/cornell.png', h: 32, url: 'https://www.cornell.edu' },
+  { name: 'Tongji University', logo: 'logos/tongji.png', h: 32, url: 'https://www.tongji.edu.cn' },
+]
 
 // Who the system is for. Icons live in public/stakeholders/.
 const STAKEHOLDERS = [
@@ -327,7 +328,7 @@ export default function App() {
           <ul className="affiliations" aria-label="Affiliations">
             {AFFILIATIONS.map((a) => {
               const inner = a.logo
-                ? <img src={`${process.env.PUBLIC_URL}/${a.logo}`} alt={a.name} />
+                ? <img src={`${process.env.PUBLIC_URL}/${a.logo}`} alt={a.name} style={a.h ? { height: a.h } : undefined} />
                 : <span className="logo-placeholder">{a.name}</span>;
               return <li key={a.name}>{a.url ? <a href={a.url} {...ext}>{inner}</a> : inner}</li>;
             })}
