@@ -14,7 +14,8 @@ Physics (Boussinesq approximation):
 Rendering: particles are projected onto the picture plane, accumulated as optical depth, and
 shaded with Beer-Lambert absorption in the site's ink colour over a pale water background.
 
-Usage: python3 scripts/ink_sim.py public/cover/ink-cover.png   (defaults are the settings used for the cover; ~5 min)
+Usage: python3 scripts/ink_sim.py out.png --labels   (defaults are the settings used for the cover; ~2 min)
+then save out.png as public/cover/ink-cover.jpg
 """
 import argparse, time
 import numpy as np
@@ -33,7 +34,8 @@ ap.add_argument('--seed', type=int, default=7)
 ap.add_argument('--het', type=float, default=0.6)     # how much the lumps differ in weight
 ap.add_argument('--trailw', type=float, default=0.35) # buoyancy of the trail ink
 ap.add_argument('--snap', type=str, default='')       # comma list of steps to also render
-ap.add_argument('--span', type=float, default=1.3)   # how much depth the picture shows
+ap.add_argument('--span', type=float, default=1.3)
+ap.add_argument('--labels', action='store_true')       # name the four kinds of impact on the picture   # how much depth the picture shows
 args = ap.parse_args()
 
 rng = np.random.default_rng(args.seed)
@@ -53,6 +55,14 @@ p *= (A * np.cbrt(rng.uniform(0, 1, n)))[:, None]
 d2 = ((p[:, None, :] - lump_c[None]) ** 2).sum(-1)
 own = d2.argmin(1)
 w = lump_w[own]; w /= w.mean()
+# each lump is one kind of downstream impact (0 = papers without a clear one)
+KINDS = ['Papers', 'Patents', 'Clinical trials', 'Policy', 'News']
+KIND_COLOR = ['#7f4700', '#c58a1f', '#b2402f', '#2c4a7e', '#2f8a7d']
+# lumps of one kind sit on the same side of the drop, so each kind ends up in its own branches
+az = np.arctan2(lump_c[:, 1], lump_c[:, 0])
+lump_kind = 1 + (np.floor((az + np.pi) / (2 * np.pi) * 4).astype(int) % 4)
+lump_kind[np.argsort(np.linalg.norm(lump_c, axis=1))[:2]] = 0   # the core: papers with no clear downstream use
+kind = lump_kind[own]
 pos = np.empty((n, 3)); pos[:, 0] = p[:, 0] + 0.5; pos[:, 1] = p[:, 1] + 0.5; pos[:, 2] = p[:, 2] + Z0
 # trail of light ink from the surface into the drop
 nt = int(n * 0.08)
@@ -64,6 +74,7 @@ tr = np.stack([rng.normal(size=nt) * wd + 0.006 * np.sin(zt * 55) * (1 - np.mini
 pos = np.concatenate([pos, tr]); w = np.concatenate([w, np.full(nt, args.trailw)])
 wr = np.concatenate([np.ones(n), np.full(nt, 1.2 / args.trailw)])  # trail drawn a little stronger than its weight
 is_trail = np.zeros(len(pos), bool); is_trail[n:] = True
+kind = np.concatenate([kind, np.full(nt, 5)])   # 5 = the thread from the surface
 # particles per cell in the drop -> a full cell has excess density 1
 n0 = n * H ** 3 / (4 / 3 * np.pi * A ** 3)
 
@@ -108,33 +119,66 @@ def advect(u, dt):
     return [ndi.map_coordinates(c, (back2 / H - 0.5).T, order=1, mode='grid-wrap').reshape(c.shape) for c in u]
 
 # ---------------------------------------------------------------- render
-INK = np.array([0.50, 0.28, 0.0])   # brown of thick ink (site palette #7f4700)
-def render(pos, w, path, width=1400, height=2000, tilt=0.18, top=-0.05, span=1.25, cx=0.5):
+def hex_rgb(h):
+    return np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
+
+def absorbance(h):
+    """Beer-Lambert absorbance of an ink colour, scaled so its strongest channel is 1."""
+    a = -np.log(np.clip(hex_rgb(h), 0.03, 1)); return a / a.max()
+
+ABS = np.stack([absorbance(c) for c in KIND_COLOR + ['#2b1d12']])
+
+def render(pos, w, path, width=1400, height=2000, tilt=0.18, top=-0.05, span=1.25, cx=0.5, labels=False):
     # camera: look along y, slightly from above; picture shows x across and depth z down
     x = pos[:, 0] - 0.5; y = pos[:, 1] - 0.5; z = pos[:, 2]
     ys = z * np.cos(tilt) + y * np.sin(tilt)
     sc = height / span                # top..top+span of depth is shown
     px = ((x + 0.5 - cx) * sc + width / 2); py = (ys - top) * sc
     ok = (px >= 0) & (px < width - 1) & (py >= 0) & (py < height - 1)
-    img = np.zeros((height, width))
-    np.add.at(img, (py[ok].astype(int), px[ok].astype(int)), (w * wr)[ok])
-    img = ndi.gaussian_filter(img, 1.6)
-    tau = img * (2.6e5 / n) * (width / 1400) ** -2 * (1.25 / span) ** -2
-    # water: pale, slightly warmer and darker towards the bottom, faint horizontal light bands
-    yy = np.linspace(0, 1, height)[:, None]
-    bg = np.array([0.965, 0.945, 0.925]) * (1 - 0.06 * yy[..., None]) + 0.0 * yy[..., None]
-    xx = np.linspace(0, 1, width)[None]
+    norm = (2.6e5 / n) * (width / 1400) ** -2 * (1.25 / span) ** -2
+    taus = []
+    for k in range(6):
+        m = ok & (kind == k)
+        img = np.zeros((height, width))
+        np.add.at(img, (py[m].astype(int), px[m].astype(int)), (w * wr)[m])
+        taus.append(ndi.gaussian_filter(img, 1.6) * norm)
+    taus = np.stack(taus)                                   # optical depth of each ink
+    # water: pale, slightly darker towards the bottom, faint horizontal light bands
+    yy = np.linspace(0, 1, height)[:, None]; xx = np.linspace(0, 1, width)[None]
+    bg = np.array([0.965, 0.945, 0.925]) * (1 - 0.06 * yy[..., None])
     bands = 0.0035 * np.sin(yy * 230 + 1.2 * np.sin(xx * 7) + 0.6 * np.sin(xx * 17 + 2)) + 0.002 * np.sin(yy * 610 + 3 * np.sin(xx * 5))
     bg = bg + bands[..., None]
-    # the ink-tinted surface band at the top
     surf = np.clip(((0.0 - top) * sc + 20 - np.arange(height)) / 40, 0, 1)[:, None, None]
     bg = bg * (1 - surf) + np.array([0.69, 0.54, 0.41]) * surf
-    # thin ink is a warm translucent tan; where it piles up it goes to deep brown
-    a = (1 - np.exp(-tau))[..., None]
-    k = np.clip((tau - 0.6) / 2.2, 0, 1)[..., None]
-    col = np.array([0.69, 0.54, 0.41]) * (1 - k) + np.array([0.22, 0.11, 0.0]) * k
-    out = bg * (1 - a) + col * a
-    Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(path)
+    # inks mix like real dyes: each one absorbs its own share of the light
+    out = bg * np.exp(-np.einsum('khw,kc->hwc', taus, ABS) * 1.15)
+    im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
+    if labels:
+        from PIL import ImageDraw, ImageFont
+        d = ImageDraw.Draw(im)
+        try: font = ImageFont.truetype('/System/Library/Fonts/Supplemental/Georgia Italic.ttf', int(width * 0.024))
+        except OSError: font = ImageFont.load_default()
+        ink_all = taus[:5].sum(0) > 0.08
+        cols = np.where(ink_all.any(0))[0]; x_lo, x_hi = cols.min(), cols.max()
+        anchors = []
+        for k in range(1, 5):
+            t = ndi.gaussian_filter(taus[k], 5)
+            if t.max() < 0.05: continue
+            ay, ax = np.unravel_index(t.argmax(), t.shape)
+            anchors.append((k, int(ax), int(ay)))
+        gap = int(width * 0.04)
+        for left in (True, False):
+            side = sorted([a for a in anchors if (a[1] < (x_lo + x_hi) / 2) == left], key=lambda a: a[2])
+            last = -1e9
+            for k, ax, ay in side:
+                ly = max(ay, last + gap); last = ly
+                text = KINDS[k]; tw = d.textlength(text, font=font)
+                tx = max(tw + 24, x_lo - width * 0.04) if left else min(width - tw - 24, x_hi + width * 0.04)
+                col = tuple(int(c * 255) for c in hex_rgb(KIND_COLOR[k]) * 0.75)
+                d.line([(ax, ay), (tx + (8 if left else -8), ly)], fill=(70, 60, 50), width=max(1, width // 900))
+                d.ellipse([ax - 4, ay - 4, ax + 4, ay + 4], fill=col)
+                d.text((tx - 6 if left else tx + 6, ly), text, font=font, fill=(43, 29, 18), anchor='rm' if left else 'lm')
+    im.save(path)
 
 # ---------------------------------------------------------------- run
 u = [np.zeros((NX, NY, NZ)) for _ in range(3)]
@@ -153,6 +197,6 @@ for step in range(1, args.steps + 1):
     if step % 25 == 0:
         print(f'step {step}  t={step*dt:.2f}  depth={np.median(pos[~is_trail,2]):.3f}  {time.time()-t0:.0f}s', flush=True)
     if step in snaps:
-        render(pos, w, args.out.replace('.png', f'-{step}.png'), span=args.span)
-render(pos, w, args.out, span=args.span)
+        render(pos, w, args.out.replace('.png', f'-{step}.png'), span=args.span, labels=args.labels)
+render(pos, w, args.out, span=args.span, labels=args.labels)
 print('done', time.time() - t0)
