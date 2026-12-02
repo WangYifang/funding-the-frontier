@@ -39,6 +39,8 @@ const AFFILIATION_COLOR: Record<string, { logo: string; h: number }> = {
 };
 
 // h: display height in px, tuned so the four marks look the same size.
+// Total width of the four logos at their nominal heights (px); used to shrink the row to fit.
+const LOGO_ROW_WIDTH = 580;
 const AFFILIATIONS: { name: string; logo?: string; url?: string; h?: number }[] = [
   { name: 'Northwestern University', logo: 'logos/northwestern.png', h: 36, url: 'https://www.northwestern.edu' },
   { name: 'Florida State University', logo: 'logos/fsu.png', h: 26, url: 'https://www.fsu.edu' },
@@ -440,7 +442,7 @@ export default function App() {
           <ul className="affiliations" aria-label="Affiliations">
             {AFFILIATIONS.map((a) => {
               const inner = a.logo
-                ? <img src={`${process.env.PUBLIC_URL}/${a.logo}`} alt={a.name} style={a.h ? { height: a.h } : undefined} />
+                ? <img src={`${process.env.PUBLIC_URL}/${a.logo}`} alt={a.name} style={a.h ? ({ '--h': `${a.h}px`, '--hn': a.h / LOGO_ROW_WIDTH } as React.CSSProperties) : undefined} />
                 : <span className="logo-placeholder">{a.name}</span>;
               return <li key={a.name}>{a.url ? <a href={a.url} {...ext}>{inner}</a> : inner}</li>;
             })}
