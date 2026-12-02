@@ -83,7 +83,7 @@ a { color: var(--amber); }
 
 .affiliations { list-style: none; margin: 0; padding: 0 0 44px; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 24px; }
 .affiliations a { text-decoration: none; }
-.affiliations img { display: block; height: 30px; width: auto; max-width: 100%; opacity: 0.75; transition: opacity 0.15s; }
+.affiliations img { display: block; height: 30px; width: auto; max-width: 100%; opacity: 0.6; transition: opacity 0.15s; }
 .affiliations a:hover img { opacity: 1; }
 .affiliations li { flex: 0 1 auto; min-width: 0; }
 .logo-placeholder { display: inline-block; padding: 6px 10px; border: 1px dashed var(--sand-300); border-radius: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #9b8a7c; text-transform: uppercase; }
