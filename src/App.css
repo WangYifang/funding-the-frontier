@@ -104,10 +104,11 @@ a { color: var(--amber); }
 .teaser-right { display: flex; flex-direction: column; justify-content: space-between; padding: 0 56px 0 96px; background: #fff; }
 .teaser-copy { margin: auto 0; padding: 60px 0; container-type: inline-size; }
 /* hero buttons: one tidy row when there is room, otherwise an even stack of equal-width buttons */
-.teaser-copy .actions { flex-wrap: nowrap; gap: 10px; }
-.teaser-copy .actions .btn { justify-content: center; padding: 13px 22px; font-size: 16px; }
-@container (max-width: 560px) {
-  .teaser-copy .actions { flex-direction: column; align-items: stretch; width: min(100%, 280px); }
+.teaser-copy .actions { flex-wrap: nowrap; gap: 8px; margin-top: 26px; }
+.teaser-copy .actions .btn { justify-content: center; padding: 10px 18px; font-size: 14px; gap: 8px; }
+.teaser-copy .actions .btn-icon { font-size: 9px; }
+@container (max-width: 420px) {
+  .teaser-copy .actions { flex-direction: column; align-items: stretch; width: min(100%, 220px); }
 }
 .teaser h1 { margin: 0; font-family: var(--brand); font-weight: 700; font-size: clamp(44px, 4.6vw, 76px); line-height: 1.05; letter-spacing: -0.025em; color: var(--ink); }
 .tagline { margin: 22px 0 0; font-size: clamp(19px, 1.6vw, 26px); color: #4a3a2e; line-height: 1.4; }
