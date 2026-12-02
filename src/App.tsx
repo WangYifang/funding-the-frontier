@@ -96,6 +96,32 @@ const MEDIA: MediaItem[] = [
   },
 ];
 
+// Invited presentations. Logos live in public/venues/ and are shown in grey.
+type Talk = { date: string; title: string; venue: string; logo?: string; logoH?: number; url?: string };
+const TALKS: Talk[] = [
+  {
+    date: 'Jul 2026',
+    title: 'Funding the Frontier: Visualizing the Broad Impact of Science and Science Funding',
+    venue: 'IC2S2 2026, Burlington, VT',
+    logo: 'venues/ic2s2.png',
+    logoH: 38,
+  },
+  {
+    date: 'Jun 2026',
+    title: 'Funding the Frontier: Visualizing the Broad Impact of Science and Science Funding',
+    venue: 'NetSci 2026, Cambridge, MA',
+    logo: 'venues/netsci.png',
+    logoH: 40,
+  },
+  {
+    date: '2024',
+    title: 'Funding the Frontier: Visualizing the Broad Impact of Science Funding',
+    venue: 'ICSSI 2024, National Academy of Sciences, Washington, DC',
+    logo: 'venues/icssi.svg',
+    logoH: 20,
+  },
+];
+
 // BibTeX shown in the Citation section. Update year/volume/pages once published.
 const BIBTEX = `@article{wang2026fundingthefrontier,
   title   = {Visualising the impacts of science and science funding
@@ -117,6 +143,7 @@ const NAV = [
   { id: 'data', label: 'Data & Code' },
   { id: 'citation', label: 'Citation' },
   { id: 'media', label: 'Media' },
+  { id: 'talks', label: 'Talks' },
 ];
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' } as const;
@@ -483,6 +510,27 @@ export default function App() {
             )}
           </div>
         </section>
+
+        <section id="talks" className="section">
+          <div className="band-inner">
+            <p className="eyebrow">06</p>
+            <h2>Invited Presentations</h2>
+            <ul className="talks">
+              {TALKS.map((t) => (
+                <li key={t.venue}>
+                  <div className="talk-logo">
+                    {t.logo && (
+                      <img src={`${process.env.PUBLIC_URL}/${t.logo}`} alt="" style={t.logoH ? { height: t.logoH } : undefined} />
+                    )}
+                  </div>
+                  <span className="talk-date">{t.date}</span>
+                  <span className="talk-title">{t.url ? <a href={t.url} {...ext}>{t.title}</a> : t.title}</span>
+                  <span className="talk-venue">{t.venue}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
       </main>
 
       <footer className="footer">
@@ -496,8 +544,14 @@ export default function App() {
             those of the author(s) and do not necessarily reflect the views of the National Science Foundation.
           </p>
         </div>
-        <p className="copyright">© {new Date().getFullYear()} The Funding the Frontier team</p>
       </footer>
+      <div className="footer-bar">
+        <div className="footer-bar-inner">
+          <Wordmark />
+          <a href={SYSTEM_URL} className="footer-link" {...ext}>Open the system ↗</a>
+          <span className="footer-copy">© 2024–{new Date().getFullYear()} Funding the Frontier.</span>
+        </div>
+      </div>
     </>
   );
 }
