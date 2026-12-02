@@ -306,42 +306,21 @@ function CoverImage({ position = '50% 0%', scheme = 'multi' }: { position?: stri
   );
 }
 
-/* The animated cover with a small colour switch in its lower-left corner. Switching keeps the
-   playback position, so the ink carries on from where it was in the new colour. */
+/* The animated cover with a small colour switch in its lower-left corner. Picking a colour
+   plays the drop again from the start in that colour. */
 function CoverVideo({ position = '50% 0%' }: { position?: string }) {
   const reduce = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const [scheme, setScheme] = React.useState<CoverScheme>('multi');
-  const ref = React.useRef<HTMLVideoElement>(null);
-  const resume = React.useRef<{ t: number; play: boolean } | null>(null);
-
-  const choose = (next: CoverScheme) => {
-    if (next === scheme) return;
-    const v = ref.current;
-    if (v) resume.current = { t: v.currentTime, play: !v.paused && !v.ended };
-    setScheme(next);
-  };
-  // after switching, carry on from the same moment of the simulation
-  React.useEffect(() => {
-    const v = ref.current, r = resume.current;
-    if (!v || !r) return;
-    const apply = () => {
-      v.currentTime = Math.min(r.t, Math.max(0, (v.duration || r.t) - 0.05));
-      if (r.play) v.play().catch(() => undefined);
-      resume.current = null;
-    };
-    if (v.readyState >= 1) apply();
-    else v.addEventListener('loadedmetadata', apply, { once: true });
-    return () => v.removeEventListener('loadedmetadata', apply);
-  }, [scheme]);
+  const [run, setRun] = React.useState(0); // bumps on every click, so the same colour also replays
+  const choose = (next: CoverScheme) => { setScheme(next); setRun((n) => n + 1); };
 
   return (
     <>
       {reduce ? (
         <CoverImage position={position} scheme={scheme} />
       ) : (
-        <video ref={ref} key={scheme} className="teaser-art cover-image" src={coverFile(scheme, 'mp4')}
-          poster={resume.current ? coverFile(scheme, 'jpg') : coverFile(scheme, 'poster')}
-          autoPlay={!resume.current} muted playsInline preload="auto"
+        <video key={`${scheme}-${run}`} className="teaser-art cover-image" src={coverFile(scheme, 'mp4')}
+          poster={coverFile(scheme, 'poster')} autoPlay muted playsInline preload="auto"
           aria-label={`Animation: ${COVER_ALT}`} style={{ objectPosition: position }} />
       )}
       <div className="cover-switch" role="radiogroup" aria-label="Ink colour">
