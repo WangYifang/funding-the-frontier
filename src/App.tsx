@@ -369,7 +369,6 @@ function Button({ href, children, variant, icon }: {
 function SectionHead({ n, title, lede, note }: { n: string; title: string; lede?: string; note?: string }) {
   return (
     <div className="split-head">
-      <p className="eyebrow">{n}</p>
       <h2>{title}</h2>
       {lede && <p className="lede">{lede}</p>}
       {note && <p className="note">{note}</p>}
@@ -553,7 +552,6 @@ export default function App() {
 
         <section id="video" className="section band-section">
           <div className="band-inner">
-            <p className="eyebrow">02</p>
             <h2>Video Walkthrough</h2>
             <div className="video-frame">
               <div className="video-ratio">
@@ -620,7 +618,6 @@ export default function App() {
 
         <section id="media" className="section band-section media-section">
           <div className="band-inner">
-            <p className="eyebrow">05</p>
             <h2>Media Coverage</h2>
             {MEDIA.length === 0 ? (
               <p className="muted">Coming soon.</p>
@@ -648,7 +645,6 @@ export default function App() {
 
         <section id="talks" className="section">
           <div className="band-inner">
-            <p className="eyebrow">06</p>
             <h2>Invited Presentations</h2>
             <ul className="talks">
               {TALKS.map((t) => (
