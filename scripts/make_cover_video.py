@@ -3,7 +3,7 @@
 iPhone slo-mo films at 240 fps and plays at 30 fps (8x slower); the clip starts at normal
 speed and eases into slow motion. Here "normal speed" is the simulation played at FAST sim
 frames per second; after a short fast opening the speed eases down to SLOW frames per second
-(1/6 of normal) and stays there to the end, where the last frame is held.
+(1/4 of normal) and stays there to the end, where the last frame is held.
 Output frames are made by blending the two nearest simulation frames.
 
 Usage: python3 scripts/make_cover_video.py FRAMES_DIR public/cover/ink-cover.mp4
@@ -16,8 +16,8 @@ src, out = sys.argv[1], sys.argv[2]
 files = sorted(glob.glob(os.path.join(src, 'f*.png')))
 N = len(files)
 FPS = 30            # playback frame rate
-FAST = 60.0         # sim frames per second at normal speed
-SLOW = FAST / 6.0   # slow motion: 6x slower
+FAST = 120.0        # frames per second at normal speed (60 simulation steps x 2 in-between frames)
+SLOW = FAST / 4.0   # slow motion: 4x slower = 30 frames/s, so every video frame is a new picture
 T_FAST = 0.35       # seconds at normal speed
 T_RAMP = 0.6        # seconds to ease from normal to slow motion
 HOLD = 1.0          # seconds to hold the final picture

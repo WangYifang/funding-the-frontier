@@ -290,14 +290,14 @@ function Teaser({ bg = false }: { bg?: boolean }) {
 const COVER_IMAGE = 'cover/ink-cover-static.jpg';
 const COVER_VIDEO = 'cover/ink-cover.mp4';
 
-function CoverImage({ position = '50% 62%' }: { position?: string }) {
+function CoverImage({ position = '50% 0%' }: { position?: string }) {
   return (
     <img className="teaser-art cover-image" src={`${process.env.PUBLIC_URL}/${COVER_IMAGE}`}
       alt="Illustration: a drop of ink sinking in water and branching into patents, clinical trials, policy and news" style={{ objectPosition: position }} />
   );
 }
 
-function CoverVideo({ position = '50% 62%' }: { position?: string }) {
+function CoverVideo({ position = '50% 0%' }: { position?: string }) {
   const reduce = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return <CoverImage position={position} />;
   return (

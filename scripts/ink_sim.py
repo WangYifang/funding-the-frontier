@@ -15,7 +15,7 @@ Rendering: particles are projected onto the picture plane, accumulated as optica
 shaded with Beer-Lambert absorption in the site's ink colour over a pale water background.
 
 Usage (the current cover):
-  python3 scripts/ink_sim.py out.png --clones 6 --blur 1.0 --width 2800 --frames DIR --frame-w 1800   (~8 min)
+  python3 scripts/ink_sim.py out.png --clones 6 --blur 1.0 --width 2800 --span 1.2 --frames DIR --frame-w 1800 --sub 2   (~9 min)
   python3 scripts/make_cover_video.py DIR public/cover/ink-cover.mp4
 then save out.png as public/cover/ink-cover-static.jpg
 """
@@ -39,11 +39,13 @@ ap.add_argument('--snap', type=str, default='')       # comma list of steps to a
 ap.add_argument('--span', type=float, default=1.3)
 ap.add_argument('--frames', type=str, default='')      # also write animation frames to this folder
 ap.add_argument('--frame-every', type=int, default=1)
+ap.add_argument('--sub', type=int, default=1)          # frames per step: in-between frames interpolate particle positions
 ap.add_argument('--frame-w', type=int, default=700)
 ap.add_argument('--labels', action='store_true')
 ap.add_argument('--clones', type=int, default=1)       # split every particle into this many (finer ink, same flow)
 ap.add_argument('--blur', type=float, default=1.6)     # splat blur in pixels at 1400 px width
 ap.add_argument('--width', type=int, default=1400)      # width of the final picture
+ap.add_argument('--aspect', type=float, default=1.0)   # picture height / width (square keeps the surface visible on wide screens)
 ap.add_argument('--band', type=float, default=0.13)    # thickness of the surface band (fraction of height, at the sides)
 ap.add_argument('--band-sag', type=float, default=0.035) # how much its lower edge sags in the middle       # name the four kinds of impact on the picture   # how much depth the picture shows
 args = ap.parse_args()
@@ -221,6 +223,7 @@ for step in range(1, args.steps + 1):
     u[2] = u[2] + dt * args.g * (rho - rho.mean())     # dense ink pulls the water down (+z is down)
     u = project(u)
     v1 = sample(u, pos); v2 = sample(u, pos + 0.5 * dt * v1)
+    prev = pos
     pos = pos + dt * v2
     pos[:, 0] %= 1.0; pos[:, 1] %= 1.0
     pos[:, 2] = np.clip(pos[:, 2], 0.0, 2.0 - 1e-6)
@@ -228,8 +231,11 @@ for step in range(1, args.steps + 1):
         print(f'step {step}  t={step*dt:.2f}  depth={np.median(pos[~is_trail,2]):.3f}  {time.time()-t0:.0f}s', flush=True)
     if args.frames and (step % args.frame_every == 0 or step == 1):
         fw = args.frame_w
-        render(pos, w, f'{args.frames}/f{step:04d}.png', width=fw, height=round(fw * 2000 / 1400), span=args.span)
+        for j in range(1, args.sub + 1):   # in-between frames: particles moved part of the way through this step
+            f = j / args.sub
+            render(prev + f * (pos - prev) if j < args.sub else pos, w, f'{args.frames}/f{step:04d}_{j}.png',
+                   width=fw, height=round(fw * args.aspect), span=args.span)
     if step in snaps:
         render(pos, w, args.out.replace('.png', f'-{step}.png'), span=args.span, labels=args.labels)
-render(pos, w, args.out, width=args.width, height=round(args.width * 2000 / 1400), span=args.span, labels=args.labels)
+render(pos, w, args.out, width=args.width, height=round(args.width * args.aspect), span=args.span, labels=args.labels)
 print('done', time.time() - t0)
