@@ -383,8 +383,8 @@ export default function App() {
           </div>
         </section>
 
-        <section id="video" className="section video-section">
-          <div className="video-inner">
+        <section id="video" className="section band-section">
+          <div className="band-inner">
             <p className="eyebrow">02</p>
             <h2>Video Walkthrough</h2>
             <div className="video-frame">
@@ -456,29 +456,31 @@ export default function App() {
           </div>
         </section>
 
-        <section id="media" className="section">
-          <div className="split">
-            <SectionHead n="05" title="Media Coverage" lede="Funding the Frontier in the news." />
-            <div className="split-body">
-              {MEDIA.length === 0 ? (
-                <p className="muted">Coming soon.</p>
-              ) : (
-                <ul className="media-grid">
-                  {MEDIA.map((m) => (
-                    <li key={m.url}>
-                      <a href={m.url} className="media-card" {...ext}>
-                        <div className={`media-thumb${m.fit === 'contain' ? ' contain' : ''}`}>
-                          {m.image && <img src={`${process.env.PUBLIC_URL}/${m.image}`} alt={m.outlet} loading="lazy" />}
-                        </div>
+        <section id="media" className="section band-section media-section">
+          <div className="band-inner">
+            <p className="eyebrow">05</p>
+            <h2>Media Coverage</h2>
+            {MEDIA.length === 0 ? (
+              <p className="muted">Coming soon.</p>
+            ) : (
+              <ul className="media-grid">
+                {MEDIA.map((m) => (
+                  <li key={m.url}>
+                    <a href={m.url} className="media-card" {...ext}>
+                      <div className={`media-thumb${m.fit === 'contain' ? ' contain' : ''}`}>
+                        {m.image && <img src={`${process.env.PUBLIC_URL}/${m.image}`} alt={m.outlet} loading="lazy" />}
+                      </div>
+                      <div className="media-text">
                         <p className="media-meta"><span className="media-kind">{m.kind}</span> / {m.date}</p>
                         <p className="media-title">{m.title}</p>
                         {m.blurb && <p className="media-blurb">{m.blurb}</p>}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+                      </div>
+                      <span className="media-more">Read more →</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </section>
       </main>

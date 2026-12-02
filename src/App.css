@@ -106,8 +106,8 @@ a { color: var(--amber); }
 .audience-icon { width: 100%; aspect-ratio: 1; background: #fff; border: 1px solid var(--sand-100); border-radius: 16px; overflow: hidden; display: grid; place-items: center; }
 .audience-icon img { width: 84%; height: 84%; object-fit: contain; }
 .audience-grid span { font-size: 15px; font-weight: 500; line-height: 1.35; color: var(--ink); }
-/* Video: a tan band behind the title, with the video overhanging its bottom edge. */
-.section.video-section {
+/* Tan band behind the title, with the content overhanging its bottom edge (video, media). */
+.section.band-section {
   --overhang: clamp(70px, 13vw, 230px);
   padding-bottom: clamp(48px, 6vw, 100px);
   background:
@@ -116,9 +116,10 @@ a { color: var(--amber); }
     #fff;
   background-size: 100% calc(100% - var(--overhang) - clamp(48px, 6vw, 100px)), 100% calc(100% - var(--overhang) - clamp(48px, 6vw, 100px)), auto;
 }
-.video-inner { max-width: 1280px; margin: 0 auto; }
-.video-section .eyebrow { color: rgba(255, 255, 255, 0.8); }
-.video-section h2 { color: #fff; margin-bottom: clamp(32px, 4vw, 56px); }
+.band-inner { max-width: 1280px; margin: 0 auto; }
+.band-section .eyebrow { color: rgba(255, 255, 255, 0.8); }
+.band-section h2 { color: #fff; margin-bottom: clamp(32px, 4vw, 56px); }
+.section.media-section { --overhang: clamp(140px, 16vw, 260px); }
 /* White mat around the player; the inner box stays exactly 16:9 so YouTube adds no black bars. */
 .video-frame { padding: 6px; background: #fff; border-radius: 20px; box-shadow: 0 30px 60px rgba(76, 46, 20, 0.22); }
 .video-frame .video-ratio { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #fff; }
@@ -134,17 +135,21 @@ a { color: var(--amber); }
 .copy-btn { position: absolute; top: 12px; right: 12px; padding: 6px 14px; font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--ink); background: #fff; border: 1.5px solid var(--sand-300); border-radius: 999px; cursor: pointer; }
 .copy-btn:hover { border-color: var(--tan); color: var(--amber); }
 
-.media-grid { list-style: none; padding: 0; margin: 8px 0 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 44px 32px; }
-.media-card { display: block; text-decoration: none; color: inherit; }
-.media-thumb { aspect-ratio: 16 / 9; overflow: hidden; background: #fff; border: 1px solid #e6e1dc; border-radius: 3px; }
+.media-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.media-grid li { display: flex; }
+.media-card { display: flex; flex-direction: column; width: 100%; padding: 16px 16px 22px; background: #fff; border-radius: 18px; text-decoration: none; color: inherit; box-shadow: 0 24px 50px rgba(76, 46, 20, 0.14); transition: transform 0.2s, box-shadow 0.2s; }
+.media-card:hover { transform: translateY(-4px); box-shadow: 0 30px 60px rgba(76, 46, 20, 0.2); }
+.media-thumb { aspect-ratio: 16 / 10; overflow: hidden; background: #fff; border: 1px solid var(--sand-100); border-radius: 12px; }
 .media-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s; }
-.media-thumb.contain img { object-fit: contain; padding: 0 8%; }
+.media-thumb.contain img { object-fit: contain; padding: 0 10%; }
 .media-card:hover .media-thumb img { transform: scale(1.03); }
-.section .media-meta { margin: 14px 0 6px; font-size: 15px; color: #9a9590; }
-.media-kind { text-transform: uppercase; }
-.section .media-title { margin: 0; font-size: 19px; line-height: 1.55; font-weight: 600; color: #111; }
-.media-card:hover .media-title { color: var(--amber); }
-.section .media-blurb { margin: 6px 0 0; font-size: 17px; line-height: 1.7; color: #333; }
+.section .media-meta { margin: 16px 4px 6px; font-size: 13px; color: #9a9590; }
+.media-kind { text-transform: uppercase; letter-spacing: 0.04em; }
+.section .media-title { margin: 0 4px; font-family: var(--brand); font-size: 19px; line-height: 1.35; font-weight: 500; color: var(--ink); }
+.section .media-blurb { margin: 10px 4px 0; font-size: 15px; line-height: 1.6; color: #4a3a2e; }
+.media-text { flex: 1; padding-bottom: 20px; }
+.media-more { align-self: flex-start; margin: 0 4px; padding: 8px 16px; font-size: 14px; font-weight: 500; color: #fff; background: var(--ink); border-radius: 999px; }
+.media-card:hover .media-more { background: var(--amber); }
 
 /* ---------- Footer ---------- */
 .footer { background: var(--tan); color: #fff; padding: 48px clamp(24px, 7vw, 120px) 36px; }
@@ -156,6 +161,7 @@ a { color: var(--amber); }
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
   .teaser-right { padding: 0 48px; }
+  .media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
   .navbar { padding: 0 16px; }
@@ -171,7 +177,7 @@ a { color: var(--amber); }
   .teaser-copy { padding: 40px 0; }
   .affiliations { flex-wrap: wrap; justify-content: flex-start; gap: 18px 28px; }
   .affiliations img { height: 26px; }
-  .media-grid { grid-template-columns: 1fr; }
+  .media-grid { grid-template-columns: minmax(0, 1fr); }
   .audience-grid { grid-template-columns: repeat(2, 1fr); }
   .split { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .split-head { position: static; }
