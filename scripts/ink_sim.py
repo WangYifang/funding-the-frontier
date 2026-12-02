@@ -14,7 +14,7 @@ Physics (Boussinesq approximation):
 Rendering: particles are projected onto the picture plane, accumulated as optical depth, and
 shaded with Beer-Lambert absorption in the site's ink colour over a pale water background.
 
-Usage: python3 scripts/ink_sim.py out.png --labels   (defaults are the settings used for the cover; ~2 min)
+Usage: python3 scripts/ink_sim.py out.png [--labels] [--frames DIR]   (defaults are the settings used for the cover; ~2 min)
 then save out.png as public/cover/ink-cover.jpg
 """
 import argparse, time

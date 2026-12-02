@@ -283,7 +283,7 @@ function Teaser({ bg = false }: { bg?: boolean }) {
 
 /* Cover: a drop of ink sinking in still water, computed by scripts/ink_sim.py (3D incompressible
    flow + dense ink particles; the drop breaks up into ever smaller vortex rings).
-   - static version: cover/ink-cover-static.jpg (the final state, with labels)
+   - static version: cover/ink-cover-static.jpg (the final state)
    - animated version: cover/ink-cover.mp4, every step of the same run in slow motion; it plays
      once and ends on exactly the static picture. */
 const COVER_IMAGE = 'cover/ink-cover-static.jpg';
