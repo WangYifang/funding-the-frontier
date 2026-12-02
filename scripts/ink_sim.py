@@ -15,8 +15,9 @@ Rendering: particles are projected onto the picture plane, accumulated as optica
 shaded with Beer-Lambert absorption in the site's ink colour over a pale water background.
 
 Usage (the current cover):
-  python3 scripts/ink_sim.py out.png --clones 3 --blur 1.1 --width 2100 --frames DIR --frame-w 1440   (~5 min)
-then save out.png as public/cover/ink-cover-static.jpg and encode the frames as public/cover/ink-cover.mp4
+  python3 scripts/ink_sim.py out.png --clones 6 --blur 1.0 --width 2800 --frames DIR --frame-w 1800   (~8 min)
+  python3 scripts/make_cover_video.py DIR public/cover/ink-cover.mp4
+then save out.png as public/cover/ink-cover-static.jpg
 """
 import argparse, time
 import numpy as np
@@ -42,7 +43,9 @@ ap.add_argument('--frame-w', type=int, default=700)
 ap.add_argument('--labels', action='store_true')
 ap.add_argument('--clones', type=int, default=1)       # split every particle into this many (finer ink, same flow)
 ap.add_argument('--blur', type=float, default=1.6)     # splat blur in pixels at 1400 px width
-ap.add_argument('--width', type=int, default=1400)      # width of the final picture       # name the four kinds of impact on the picture   # how much depth the picture shows
+ap.add_argument('--width', type=int, default=1400)      # width of the final picture
+ap.add_argument('--band', type=float, default=0.13)    # thickness of the surface band (fraction of height, at the sides)
+ap.add_argument('--band-sag', type=float, default=0.035) # how much its lower edge sags in the middle       # name the four kinds of impact on the picture   # how much depth the picture shows
 args = ap.parse_args()
 
 rng = np.random.default_rng(args.seed)
@@ -161,10 +164,24 @@ def render(pos, w, path, width=1400, height=2000, tilt=0.18, top=-0.05, span=1.2
     bg = np.array([0.965, 0.945, 0.925]) * (1 - 0.06 * yy[..., None])
     bands = 0.0035 * np.sin(yy * 230 + 1.2 * np.sin(xx * 7) + 0.6 * np.sin(xx * 17 + 2)) + 0.002 * np.sin(yy * 610 + 3 * np.sin(xx * 5))
     bg = bg + bands[..., None]
-    surf = np.clip(((0.0 - top) * sc + 20 - np.arange(height)) / 40, 0, 1)[:, None, None]
-    bg = bg * (1 - surf) + np.array([0.69, 0.54, 0.41]) * surf
     # inks mix like real dyes: each one absorbs its own share of the light
     out = bg * np.exp(-np.einsum('khw,kc->hwc', taus, ABS) * 1.15)
+    # the ink pooled at the surface, seen from below: a thick translucent band whose lower edge
+    # sags in a gentle arc (the curved surface of the water), with soft swirls in it
+    xn = np.linspace(-1, 1, width)[None]
+    edge = height * (args.band + args.band_sag * (1 - xn ** 2) - 0.012 * xn)   # pixel row of the lower edge, per column
+    rows = np.arange(height)[:, None]
+    feather = max(1.5, width / 900)
+    band_a = np.clip((edge - rows) / feather, 0, 1)[..., None]
+    swirl = ndi.gaussian_filter(np.random.default_rng(3).normal(size=(height // 8 + 1, width // 8 + 1)), (2.5, 9))
+    swirl = np.kron(swirl, np.ones((8, 8)))[:height, :width]
+    swirl = (swirl - swirl.mean()) / (swirl.std() + 1e-9)
+    shade = np.clip(rows / np.maximum(edge, 1), 0, 1)                            # lighter towards the lower edge
+    band_col = (np.array([0.60, 0.43, 0.29])[None, None] * (1 - shade[..., None]) + np.array([0.71, 0.56, 0.43])[None, None] * shade[..., None])
+    band_col = band_col * (1 + 0.035 * swirl[..., None])
+    out = out * (1 - 0.9 * band_a) + band_col * 0.9 * band_a
+    rim = np.exp(-((rows - edge - 2 * feather) / (1.5 * feather)) ** 2)[..., None]   # bright line just under the surface
+    out = out + 0.05 * rim
     im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
     if labels:
         from PIL import ImageDraw, ImageFont
