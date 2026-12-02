@@ -437,7 +437,7 @@ export default function App() {
 
         <section id="citation" className="section cream">
           <div className="split">
-            <SectionHead n="04" title="Citation" lede="If you use Funding the Frontier, please cite our paper." />
+            <SectionHead n="04" title="Citation" />
             <div className="split-body">
               <p>
                 {AUTHORS.join(', ')}. {PAPER_TITLE} with <em>Funding the Frontier</em>.{' '}
