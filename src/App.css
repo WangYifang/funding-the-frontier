@@ -123,6 +123,8 @@ a { color: var(--amber); }
 .video-frame { padding: 6px; background: #fff; border-radius: 20px; box-shadow: 0 30px 60px rgba(76, 46, 20, 0.22); }
 .video-frame .video-ratio { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #fff; }
 .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.heart { color: var(--tan); font-size: 0.7em; margin-left: 1px; }
+.section .footnote { margin-top: -8px; font-size: 14px; color: var(--ink-soft); }
 .muted { color: var(--ink-soft) !important; }
 
 

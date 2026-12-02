@@ -16,6 +16,8 @@ const DEMO_VIDEO_ID = 'yx8qSWBh6aU'; // YouTube id of the demo video
 const DEMO_URL = '#video'; // hero "Watch the video" button
 const REPO_URL = ''; // code & data repository, once released
 
+const CORRESPONDING = ['Nan Cao', 'Dashun Wang']; // marked with ♥
+
 const AUTHORS = [
   'Yifang Wang',
   'Yifan Qian',
@@ -440,9 +442,15 @@ export default function App() {
             <SectionHead n="04" title="Citation" />
             <div className="split-body">
               <p>
-                {AUTHORS.join(', ')}. {PAPER_TITLE} with <em>Funding the Frontier</em>.{' '}
+                {AUTHORS.map((a, i) => (
+                  <React.Fragment key={a}>
+                    {a}{CORRESPONDING.includes(a) && <sup className="heart" aria-label="co-corresponding author">♥</sup>}
+                    {i < AUTHORS.length - 1 ? ', ' : ''}
+                  </React.Fragment>
+                ))}. {PAPER_TITLE} with <em>Funding the Frontier</em>.{' '}
                 <em>{VENUE}</em> {VENUE_STATUS}.
               </p>
+              <p className="footnote"><sup className="heart">♥</sup> Co-corresponding authors.</p>
               <CitationBlock />
             </div>
           </div>
