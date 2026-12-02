@@ -40,12 +40,12 @@ const AFFILIATION_COLOR: Record<string, { logo: string; h: number }> = {
 
 // h: display height in px, tuned so the four marks look the same size.
 // Total width of the four logos at their nominal heights (px); used to shrink the row to fit.
-const LOGO_ROW_WIDTH = 386;
+const LOGO_ROW_WIDTH = 454;
 const AFFILIATIONS: { name: string; logo?: string; url?: string; h?: number }[] = [
   { name: 'Northwestern University', logo: 'logos/northwestern.png', h: 25, url: 'https://www.northwestern.edu' },
-  { name: 'Florida State University', logo: 'logos/fsu.png', h: 16, url: 'https://www.fsu.edu' },
-  { name: 'Cornell University', logo: 'logos/cornell.png', h: 27, url: 'https://www.cornell.edu' },
-  { name: 'Tongji University', logo: 'logos/tongji.png', h: 25, url: 'https://www.tongji.edu.cn' },
+  { name: 'Florida State University', logo: 'logos/fsu.png', h: 20, url: 'https://www.fsu.edu' },
+  { name: 'Cornell University', logo: 'logos/cornell.png', h: 34, url: 'https://www.cornell.edu' },
+  { name: 'Tongji University', logo: 'logos/tongji.png', h: 30, url: 'https://www.tongji.edu.cn' },
 ]
 
 // Who the system is for. Icons live in public/stakeholders/.
