@@ -32,6 +32,14 @@ const AUTHORS = [
 
 // Affiliation logos. Put an image in public/logos/ and set `logo` to show it;
 // without one, the name is shown as a placeholder wordmark.
+// Full-colour versions for the closing logo strip, with heights tuned the same way.
+const AFFILIATION_COLOR: Record<string, { logo: string; h: number }> = {
+  'Florida State University': { logo: 'logos/color/fsu.png', h: 40 },
+  'Northwestern University': { logo: 'logos/color/northwestern.png', h: 54 },
+  'Cornell University': { logo: 'logos/color/cornell.png', h: 70 },
+  'Tongji University': { logo: 'logos/color/tongji.png', h: 60 },
+};
+
 // h: display height in px, tuned so the four marks look the same size.
 const AFFILIATIONS: { name: string; logo?: string; url?: string; h?: number }[] = [
   { name: 'Northwestern University', logo: 'logos/northwestern.png', h: 36, url: 'https://www.northwestern.edu' },
@@ -167,7 +175,9 @@ const curve = (a: Pt, b: Pt, bend: number) => {
   return `M ${a.x} ${a.y} Q ${Math.round(cx)} ${Math.round(cy)} ${b.x} ${b.y}`;
 };
 
-function Teaser() {
+function Teaser({ bg = false }: { bg?: boolean }) {
+  // bg: reused as a decorative background (cropped to fill, no labels, unique SVG ids).
+  const p = bg ? 'bg-' : '';
   const N = {
     grants: { x: 120, y: 520 },
     papers: { x: 360, y: 345 },
@@ -216,50 +226,50 @@ function Teaser() {
   const dots = [[290, 470], [470, 140], [700, 320], [440, 470], [720, 560], [560, 830], [250, 640], [900, 320]];
 
   return (
-    <svg className="teaser-art" viewBox="0 0 960 900" preserveAspectRatio="xMidYMid meet" role="img"
+    <svg className="teaser-art" viewBox="0 0 960 900" preserveAspectRatio={bg ? 'xMidYMid slice' : 'xMidYMid meet'} role={bg ? undefined : 'img'} aria-hidden={bg || undefined}
       aria-label="Illustration: grants lead to papers, which lead to patents, policy, news and clinical trials; grants also lead directly to some patents and clinical trials">
       <defs>
-        <radialGradient id="blobA" cx="20%" cy="15%" r="70%">
+        <radialGradient id={`${p}blobA`} cx="20%" cy="15%" r="70%">
           <stop offset="0" stopColor="#c6a991" />
           <stop offset="1" stopColor="#c6a991" stopOpacity="0" />
         </radialGradient>
-        <radialGradient id="blobB" cx="75%" cy="85%" r="60%">
+        <radialGradient id={`${p}blobB`} cx="75%" cy="85%" r="60%">
           <stop offset="0" stopColor="#e1d2c6" />
           <stop offset="1" stopColor="#e1d2c6" stopOpacity="0" />
         </radialGradient>
-        <filter id="glow" filterUnits="userSpaceOnUse" x="-400" y="-400" width="1760" height="1700">
+        <filter id={`${p}glow`} filterUnits="userSpaceOnUse" x="-400" y="-400" width="1760" height="1700">
           <feGaussianBlur stdDeviation="7" />
         </filter>
-        <filter id="grain">
+        <filter id={`${p}grain`}>
           <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
           <feColorMatrix values="0 0 0 0 0.45  0 0 0 0 0.3  0 0 0 0 0.18  0 0 0 0.09 0" />
         </filter>
       </defs>
       <rect x="-400" y="-400" width="1760" height="1700" fill="#efe5dc" />
-      <rect x="-400" y="-400" width="1760" height="1700" fill="url(#blobA)" />
-      <rect x="-400" y="-400" width="1760" height="1700" fill="url(#blobB)" />
-      <rect x="-400" y="-400" width="1760" height="1700" filter="url(#grain)" />
+      <rect x="-400" y="-400" width="1760" height="1700" fill={`url(#${p}blobA)`} />
+      <rect x="-400" y="-400" width="1760" height="1700" fill={`url(#${p}blobB)`} />
+      <rect x="-400" y="-400" width="1760" height="1700" filter={`url(#${p}grain)`} />
 
       <g className="web">{web.map((d, i) => <path key={i} d={d} />)}</g>
-      <g className="halo">{[...main, ...direct].map((d, i) => <path key={i} d={d} filter="url(#glow)" />)}</g>
+      <g className="halo">{[...main, ...direct].map((d, i) => <path key={i} d={d} filter={`url(#${p}glow)`} />)}</g>
       <g className="links">{[...main, ...direct].map((d, i) => <path key={i} d={d} style={{ animationDelay: `${i * 0.4}s` }} />)}</g>
 
       {dots.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="5" className="dot" />)}
       {minor.map((m, i) => (
         <g key={i}>
-          <circle cx={m.x} cy={m.y} r="12" className="node-halo" filter="url(#glow)" opacity="0.6" />
+          <circle cx={m.x} cy={m.y} r="12" className="node-halo" filter={`url(#${p}glow)`} opacity="0.6" />
           <circle cx={m.x} cy={m.y} r="8" className="node-fill minor" />
-          {minorLabels[i] && <text x={m.x} y={m.y + 30} textAnchor="middle" className="minor-label">{minorLabels[i]}</text>}
+          {!bg && minorLabels[i] && <text x={m.x} y={m.y + 30} textAnchor="middle" className="minor-label">{minorLabels[i]}</text>}
         </g>
       ))}
 
       {labels.map((l) => (
         <g key={l.text} className="node">
-          <circle cx={l.at.x} cy={l.at.y} r={l.r + 6} className="node-halo" filter="url(#glow)" />
+          <circle cx={l.at.x} cy={l.at.y} r={l.r + 6} className="node-halo" filter={`url(#${p}glow)`} />
           <circle cx={l.at.x} cy={l.at.y} r={l.r} className="node-fill" />
           {l.kind === 'strong' && <circle cx={l.at.x} cy={l.at.y} r={l.r * 0.42} className="node-core" />}
           {l.kind === 'accent' && <circle cx={l.at.x} cy={l.at.y} r="9" className="node-ring" />}
-          <text x={l.at.x + l.r + 12} y={l.at.y + 5} className={`node-label${l.kind ? ` ${l.kind}` : ''}`}>{l.text}</text>
+          {!bg && <text x={l.at.x + l.r + 12} y={l.at.y + 5} className={`node-label${l.kind ? ` ${l.kind}` : ''}`}>{l.text}</text>}
         </g>
       ))}
     </svg>
@@ -529,6 +539,30 @@ export default function App() {
           </div>
         </section>
       </main>
+
+      <section className="closing" aria-label="Access the system">
+        <div className="closing-art"><Teaser bg /></div>
+        <div className="closing-inner">
+          <h2>Every grant leaves a trail.<br />Follow it to real-world impact.</h2>
+          <Button href={SYSTEM_URL} variant="solid" icon="▶">Access the system</Button>
+        </div>
+      </section>
+
+      <section className="logo-strip" aria-label="Affiliations">
+        <ul>
+          {AFFILIATIONS.map((a) => {
+            const c = AFFILIATION_COLOR[a.name];
+            if (!c) return null;
+            return (
+              <li key={a.name}>
+                <a href={a.url} {...ext}>
+                  <img src={`${process.env.PUBLIC_URL}/${c.logo}`} alt={a.name} style={{ height: c.h }} />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
       <footer className="footer">
         <div className="footer-inner">
