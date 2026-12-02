@@ -14,8 +14,9 @@ Physics (Boussinesq approximation):
 Rendering: particles are projected onto the picture plane, accumulated as optical depth, and
 shaded with Beer-Lambert absorption in the site's ink colour over a pale water background.
 
-Usage: python3 scripts/ink_sim.py out.png [--labels] [--frames DIR]   (defaults are the settings used for the cover; ~2 min)
-then save out.png as public/cover/ink-cover.jpg
+Usage (the current cover):
+  python3 scripts/ink_sim.py out.png --clones 3 --blur 1.1 --width 2100 --frames DIR --frame-w 1440   (~5 min)
+then save out.png as public/cover/ink-cover-static.jpg and encode the frames as public/cover/ink-cover.mp4
 """
 import argparse, time
 import numpy as np
@@ -38,7 +39,10 @@ ap.add_argument('--span', type=float, default=1.3)
 ap.add_argument('--frames', type=str, default='')      # also write animation frames to this folder
 ap.add_argument('--frame-every', type=int, default=1)
 ap.add_argument('--frame-w', type=int, default=700)
-ap.add_argument('--labels', action='store_true')       # name the four kinds of impact on the picture   # how much depth the picture shows
+ap.add_argument('--labels', action='store_true')
+ap.add_argument('--clones', type=int, default=1)       # split every particle into this many (finer ink, same flow)
+ap.add_argument('--blur', type=float, default=1.6)     # splat blur in pixels at 1400 px width
+ap.add_argument('--width', type=int, default=1400)      # width of the final picture       # name the four kinds of impact on the picture   # how much depth the picture shows
 args = ap.parse_args()
 
 rng = np.random.default_rng(args.seed)
@@ -78,6 +82,12 @@ pos = np.concatenate([pos, tr]); w = np.concatenate([w, np.full(nt, args.trailw)
 wr = np.concatenate([np.ones(n), np.full(nt, 1.2 / args.trailw)])  # trail drawn a little stronger than its weight
 is_trail = np.zeros(len(pos), bool); is_trail[n:] = True
 kind = np.concatenate([kind, np.full(nt, 5)])   # 5 = the thread from the surface
+# finer ink: split each particle into a few close copies carrying a share of its weight;
+# the density the water feels is (almost) unchanged, so the flow and the shape stay the same
+if args.clones > 1:
+    c = args.clones
+    pos = np.repeat(pos, c, 0) + rng.normal(size=(len(pos) * c, 3)) * (0.18 * H)
+    w = np.repeat(w, c) / c; wr = np.repeat(wr, c); kind = np.repeat(kind, c); is_trail = np.repeat(is_trail, c)
 # particles per cell in the drop -> a full cell has excess density 1
 n0 = n * H ** 3 / (4 / 3 * np.pi * A ** 3)
 
@@ -142,9 +152,9 @@ def render(pos, w, path, width=1400, height=2000, tilt=0.18, top=-0.05, span=1.2
     taus = []
     for k in range(6):
         m = ok & (kind == k)
-        img = np.zeros((height, width))
-        np.add.at(img, (py[m].astype(int), px[m].astype(int)), (w * wr)[m])
-        taus.append(ndi.gaussian_filter(img, 1.6 * width / 1400) * norm)
+        flat = py[m].astype(np.int64) * width + px[m].astype(np.int64)
+        img = np.bincount(flat, weights=(w * wr)[m], minlength=width * height).reshape(height, width)
+        taus.append(ndi.gaussian_filter(img, args.blur * width / 1400) * norm)
     taus = np.stack(taus)                                   # optical depth of each ink
     # water: pale, slightly darker towards the bottom, faint horizontal light bands
     yy = np.linspace(0, 1, height)[:, None]; xx = np.linspace(0, 1, width)[None]
@@ -204,5 +214,5 @@ for step in range(1, args.steps + 1):
         render(pos, w, f'{args.frames}/f{step:04d}.png', width=fw, height=round(fw * 2000 / 1400), span=args.span)
     if step in snaps:
         render(pos, w, args.out.replace('.png', f'-{step}.png'), span=args.span, labels=args.labels)
-render(pos, w, args.out, span=args.span, labels=args.labels)
+render(pos, w, args.out, width=args.width, height=round(args.width * 2000 / 1400), span=args.span, labels=args.labels)
 print('done', time.time() - t0)
