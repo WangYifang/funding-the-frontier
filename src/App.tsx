@@ -381,8 +381,8 @@ export default function App() {
           </div>
         </section>
 
-        <section id="video" className="section cream">
-          <div className="centered">
+        <section id="video" className="section video-section">
+          <div className="video-inner">
             <p className="eyebrow">02</p>
             <h2>Video Walkthrough</h2>
             <div className="video-frame">
