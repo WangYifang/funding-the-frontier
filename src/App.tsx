@@ -312,7 +312,9 @@ function CoverVideo({ position = '50% 0%' }: { position?: string }) {
   const reduce = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const [scheme, setScheme] = React.useState<CoverScheme>('multi');
   const [run, setRun] = React.useState(0); // bumps on every click, so the same colour also replays
-  const choose = (next: CoverScheme) => { setScheme(next); setRun((n) => n + 1); };
+  const [open, setOpen] = React.useState(false);
+  const choose = (next: CoverScheme) => { setScheme(next); setRun((n) => n + 1); setOpen(false); };
+  const current = COVER_SCHEMES.find((c) => c.id === scheme)!;
 
   return (
     <>
@@ -323,14 +325,22 @@ function CoverVideo({ position = '50% 0%' }: { position?: string }) {
           poster={coverFile(scheme, 'poster')} autoPlay muted playsInline preload="auto"
           aria-label={`Animation: ${COVER_ALT}`} style={{ objectPosition: position }} />
       )}
-      <div className="cover-switch" role="radiogroup" aria-label="Ink colour">
-        {COVER_SCHEMES.map((c) => (
-          <button key={c.id} type="button" role="radio" aria-checked={scheme === c.id} title={c.label}
-            className={scheme === c.id ? 'active' : ''} onClick={() => choose(c.id)}>
-            <span className="swatch" style={{ background: c.swatch }} />
-            <span className="cover-switch-label">{c.label}</span>
-          </button>
-        ))}
+      <div className={`cover-switch${open ? ' open' : ''}`}>
+        <button type="button" className="cover-switch-toggle" aria-expanded={open} aria-label={`Ink colour: ${current.label}`}
+          title="Ink colour" onClick={() => setOpen((o) => !o)}>
+          <span className="swatch" style={{ background: current.swatch }} />
+        </button>
+        {open && (
+          <div className="cover-switch-menu" role="radiogroup" aria-label="Ink colour">
+            {COVER_SCHEMES.map((c) => (
+              <button key={c.id} type="button" role="radio" aria-checked={scheme === c.id}
+                className={scheme === c.id ? 'active' : ''} onClick={() => choose(c.id)}>
+                <span className="swatch" style={{ background: c.swatch }} />
+                {c.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </>
   );
