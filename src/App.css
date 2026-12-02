@@ -13,8 +13,8 @@
   --ink: #2b1d12;        /* near-black brown for text and solid buttons */
   --ink-soft: #6b5646;
   --line: #ece3db;
-  --sans: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --brand: 'Ubuntu', 'Outfit', sans-serif;
+  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --brand: 'Ubuntu', 'Inter', sans-serif;
   --nav-h: 64px;
 }
 
