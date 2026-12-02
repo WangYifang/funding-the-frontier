@@ -189,7 +189,7 @@ a { color: var(--amber); }
 .closing-art { position: absolute; inset: 0; }
 .closing-art::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 46% 52% at 50% 50%, rgba(248, 244, 242, 0.92) 0%, rgba(248, 244, 242, 0.55) 55%, rgba(248, 244, 242, 0) 100%); }
 .closing-inner { position: relative; z-index: 1; text-align: center; padding: 56px 24px; display: flex; flex-direction: column; align-items: center; gap: 30px; }
-.closing h2 { margin: 0; font-family: var(--brand); font-weight: 400; font-size: clamp(30px, 3.6vw, 52px); line-height: 1.35; letter-spacing: -0.025em; color: var(--ink); }
+.closing h2 { margin: 0; font-family: var(--brand); font-weight: 400; font-size: clamp(22px, 2.4vw, 34px); line-height: 1.45; letter-spacing: -0.025em; color: var(--ink); }
 .logo-strip { background: #fff; padding: clamp(40px, 5vw, 64px) clamp(24px, 7vw, 120px); border-bottom: 1px solid var(--line); }
 .logo-strip ul { list-style: none; margin: 0 auto; padding: 0; max-width: 1280px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px 40px; }
 .logo-strip img { display: block; width: auto; max-width: 100%; }
