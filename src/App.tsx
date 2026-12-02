@@ -188,9 +188,10 @@ function Teaser() {
   const minor: Pt[] = [
     { x: 520, y: 260 }, { x: 560, y: 470 }, { x: 860, y: 640 }, { x: 470, y: 600 },
     { x: 830, y: 220 }, { x: 230, y: 250 }, { x: 760, y: 820 }, { x: 160, y: 760 },
+    { x: 598, y: 52 },
   ];
   // Optional small grey labels for minor nodes, by index.
-  const minorLabels: Record<number, string> = { 7: 'Drugs' };
+  const minorLabels: Record<number, string> = { 7: 'Drugs', 8: 'Products' };
   // Main flow: grants -> papers -> four kinds of downstream impact.
   const main = [
     curve(N.grants, N.papers, -40),
@@ -205,7 +206,7 @@ function Teaser() {
     curve(minor[0], minor[1], 30), curve(minor[1], N.news, -20), curve(minor[4], N.policy, 20),
     curve(N.policy, minor[2], -30), curve(minor[3], N.trials, 20), curve(N.grants, minor[5], 30),
     curve(minor[5], N.papers, 25), curve(N.news, minor[6], 20), curve(N.trials, minor[7], -20),
-    curve(minor[0], minor[4], -25),
+    curve(minor[0], minor[4], -25), curve(N.patents, minor[8], 25),
   ];
   // Direct routes from grants to patents and clinical trials.
   const direct = [
