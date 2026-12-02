@@ -382,23 +382,18 @@ export default function App() {
         </section>
 
         <section id="video" className="section cream">
-          <div className="split">
-            <SectionHead n="02" title="Video Walkthrough" lede="Why we built Funding the Frontier, and how to use it."
-              note="The research background, a tour of the interface, and a step-by-step demo of the system." />
-            <div className="split-body">
-              <div className="video-frame">
-                <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${DEMO_VIDEO_ID}?rel=0`}
-                  title="Funding the Frontier video walkthrough"
-                  loading="lazy"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                />
-              </div>
-              <p className="video-link">
-                <a href={`https://youtu.be/${DEMO_VIDEO_ID}`} {...ext}>Watch on YouTube ↗</a>
-              </p>
+          <div className="centered">
+            <p className="eyebrow">02</p>
+            <h2>Video Walkthrough</h2>
+            <div className="video-frame">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${DEMO_VIDEO_ID}?rel=0`}
+                title="Funding the Frontier video walkthrough"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
             </div>
           </div>
         </section>
