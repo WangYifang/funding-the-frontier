@@ -287,24 +287,73 @@ function Teaser({ bg = false }: { bg?: boolean }) {
    - animated version: cover/ink-cover.mp4, the same run with an iPhone-style slow-motion ramp
      (normal speed at first, easing to 1/6 speed; scripts/make_cover_video.py); it plays once and
      ends on exactly the static picture. */
-const COVER_IMAGE = 'cover/ink-cover-static.jpg';
-const COVER_VIDEO = 'cover/ink-cover.mp4';
+// Three colour schemes of the same simulation run. Files: cover/ink-cover-<scheme>.{jpg,mp4}
+// plus cover/ink-cover-<scheme>-poster.jpg (first frame of the video).
+const COVER_SCHEMES = [
+  { id: 'multi', label: 'Four inks', swatch: 'conic-gradient(#c58a1f 0 25%, #b2402f 0 50%, #2c4a7e 0 75%, #2f8a7d 0)' },
+  { id: 'tan', label: 'Tan', swatch: '#b08968' },
+  { id: 'navy', label: 'Navy', swatch: '#2c4a7e' },
+] as const;
+type CoverScheme = (typeof COVER_SCHEMES)[number]['id'];
+const coverFile = (scheme: CoverScheme, ext: 'jpg' | 'mp4' | 'poster') =>
+  `${process.env.PUBLIC_URL}/cover/ink-cover-${scheme}${ext === 'poster' ? '-poster.jpg' : '.' + ext}`;
+const COVER_ALT = 'a drop of ink sinking in water and branching into patents, clinical trials, policy and news';
 
-function CoverImage({ position = '50% 0%' }: { position?: string }) {
+function CoverImage({ position = '50% 0%', scheme = 'multi' }: { position?: string; scheme?: CoverScheme }) {
   return (
-    <img className="teaser-art cover-image" src={`${process.env.PUBLIC_URL}/${COVER_IMAGE}`}
-      alt="Illustration: a drop of ink sinking in water and branching into patents, clinical trials, policy and news" style={{ objectPosition: position }} />
+    <img className="teaser-art cover-image" src={coverFile(scheme, 'jpg')}
+      alt={`Illustration: ${COVER_ALT}`} style={{ objectPosition: position }} />
   );
 }
 
+/* The animated cover with a small colour switch in its lower-left corner. Switching keeps the
+   playback position, so the ink carries on from where it was in the new colour. */
 function CoverVideo({ position = '50% 0%' }: { position?: string }) {
   const reduce = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) return <CoverImage position={position} />;
+  const [scheme, setScheme] = React.useState<CoverScheme>('multi');
+  const ref = React.useRef<HTMLVideoElement>(null);
+  const resume = React.useRef<{ t: number; play: boolean } | null>(null);
+
+  const choose = (next: CoverScheme) => {
+    if (next === scheme) return;
+    const v = ref.current;
+    if (v) resume.current = { t: v.currentTime, play: !v.paused && !v.ended };
+    setScheme(next);
+  };
+  // after switching, carry on from the same moment of the simulation
+  React.useEffect(() => {
+    const v = ref.current, r = resume.current;
+    if (!v || !r) return;
+    const apply = () => {
+      v.currentTime = Math.min(r.t, Math.max(0, (v.duration || r.t) - 0.05));
+      if (r.play) v.play().catch(() => undefined);
+      resume.current = null;
+    };
+    if (v.readyState >= 1) apply();
+    else v.addEventListener('loadedmetadata', apply, { once: true });
+    return () => v.removeEventListener('loadedmetadata', apply);
+  }, [scheme]);
+
   return (
-    <video className="teaser-art cover-image" src={`${process.env.PUBLIC_URL}/${COVER_VIDEO}`}
-      poster={`${process.env.PUBLIC_URL}/cover/ink-cover-poster.jpg`} autoPlay muted playsInline preload="auto"
-      aria-label="Animation: a drop of ink sinking in water and branching into patents, clinical trials, policy and news"
-      style={{ objectPosition: position }} />
+    <>
+      {reduce ? (
+        <CoverImage position={position} scheme={scheme} />
+      ) : (
+        <video ref={ref} key={scheme} className="teaser-art cover-image" src={coverFile(scheme, 'mp4')}
+          poster={resume.current ? coverFile(scheme, 'jpg') : coverFile(scheme, 'poster')}
+          autoPlay={!resume.current} muted playsInline preload="auto"
+          aria-label={`Animation: ${COVER_ALT}`} style={{ objectPosition: position }} />
+      )}
+      <div className="cover-switch" role="radiogroup" aria-label="Ink colour">
+        {COVER_SCHEMES.map((c) => (
+          <button key={c.id} type="button" role="radio" aria-checked={scheme === c.id} title={c.label}
+            className={scheme === c.id ? 'active' : ''} onClick={() => choose(c.id)}>
+            <span className="swatch" style={{ background: c.swatch }} />
+            <span className="cover-switch-label">{c.label}</span>
+          </button>
+        ))}
+      </div>
+    </>
   );
 }
 

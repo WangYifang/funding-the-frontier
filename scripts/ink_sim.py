@@ -15,9 +15,9 @@ Rendering: particles are projected onto the picture plane, accumulated as optica
 shaded with Beer-Lambert absorption in the site's ink colour over a pale water background.
 
 Usage (the current cover):
-  python3 scripts/ink_sim.py out.png --clones 6 --blur 1.0 --width 2800 --span 1.2 --frames DIR --frame-w 1800 --sub 2   (~9 min)
-  python3 scripts/make_cover_video.py DIR public/cover/ink-cover.mp4
-then save out.png as public/cover/ink-cover-static.jpg
+  python3 scripts/ink_sim.py out.png --clones 6 --blur 1.0 --width 2800 --span 1.2 --frames DIR --frame-w 1800 --sub 2 --schemes multi,tan,navy   (~11 min)
+  python3 scripts/make_cover_video.py DIR/<scheme> public/cover/ink-cover-<scheme>.mp4   (for each scheme)
+then save out-<scheme>.png as public/cover/ink-cover-<scheme>.jpg
 """
 import argparse, time
 import numpy as np
@@ -46,8 +46,10 @@ ap.add_argument('--clones', type=int, default=1)       # split every particle in
 ap.add_argument('--blur', type=float, default=1.6)     # splat blur in pixels at 1400 px width
 ap.add_argument('--width', type=int, default=1400)      # width of the final picture
 ap.add_argument('--aspect', type=float, default=1.0)   # picture height / width (square keeps the surface visible on wide screens)
-ap.add_argument('--band', type=float, default=0.13)    # thickness of the surface band (fraction of height, at the sides)
-ap.add_argument('--band-sag', type=float, default=0.035) # how much its lower edge sags in the middle       # name the four kinds of impact on the picture   # how much depth the picture shows
+ap.add_argument('--band', type=float, default=0.085)    # thickness of the surface band (fraction of height, at the sides)
+ap.add_argument('--band-sag', type=float, default=0.03)
+ap.add_argument('--gap', type=float, default=0.03)
+ap.add_argument('--schemes', type=str, default='multi')  # comma list of colour schemes to render: multi,tan,navy     # clear water between the surface and where the ink thread starts # how much its lower edge sags in the middle       # name the four kinds of impact on the picture   # how much depth the picture shows
 args = ap.parse_args()
 
 rng = np.random.default_rng(args.seed)
@@ -145,8 +147,16 @@ def absorbance(h):
     a = -np.log(np.clip(hex_rgb(h), 0.03, 1)); return a / a.max()
 
 ABS = np.stack([absorbance(c) for c in KIND_COLOR + ['#2b1d12']])
+# colour schemes: 'multi' gives each kind of impact its own ink; the others use one ink for all
+# single-ink schemes: (colour of thin ink, colour where ink piles up)
+SCHEMES = {
+    'multi': (ABS, 1.15),
+    'tan': ('#b08968', '#7f4700'),    # the site's theme colours
+    'navy': ('#2c4a7e', '#16294a'),   # the policy ink of the multi scheme
+}
 
-def render(pos, w, path, width=1400, height=2000, tilt=0.18, top=-0.05, span=1.25, cx=0.5, labels=False):
+def render(pos, w, path, width=1400, height=2000, tilt=0.18, top=-0.05, span=1.25, cx=0.5, labels=False, schemes=('multi',)):
+    """Render one picture per colour scheme; path may contain {scheme}."""
     # camera: look along y, slightly from above; picture shows x across and depth z down
     x = pos[:, 0] - 0.5; y = pos[:, 1] - 0.5; z = pos[:, 2]
     ys = z * np.cos(tilt) + y * np.sin(tilt)
@@ -166,13 +176,15 @@ def render(pos, w, path, width=1400, height=2000, tilt=0.18, top=-0.05, span=1.2
     bg = np.array([0.965, 0.945, 0.925]) * (1 - 0.06 * yy[..., None])
     bands = 0.0035 * np.sin(yy * 230 + 1.2 * np.sin(xx * 7) + 0.6 * np.sin(xx * 17 + 2)) + 0.002 * np.sin(yy * 610 + 3 * np.sin(xx * 5))
     bg = bg + bands[..., None]
-    # inks mix like real dyes: each one absorbs its own share of the light
-    out = bg * np.exp(-np.einsum('khw,kc->hwc', taus, ABS) * 1.15)
-    # the ink pooled at the surface, seen from below: a thick translucent band whose lower edge
+    # the ink pooled at the surface, seen from below: a translucent band whose lower edge
     # sags in a gentle arc (the curved surface of the water), with soft swirls in it
     xn = np.linspace(-1, 1, width)[None]
     edge = height * (args.band + args.band_sag * (1 - xn ** 2) - 0.012 * xn)   # pixel row of the lower edge, per column
     rows = np.arange(height)[:, None]
+    # the hanging thread starts a little below the surface: fade out any ink above edge + gap
+    start = edge + args.gap * height
+    keep = np.clip((rows - start) / (0.012 * height), 0, 1)
+    taus = taus * keep[None]
     feather = max(1.5, width / 900)
     band_a = np.clip((edge - rows) / feather, 0, 1)[..., None]
     swirl = ndi.gaussian_filter(np.random.default_rng(3).normal(size=(height // 8 + 1, width // 8 + 1)), (2.5, 9))
@@ -181,38 +193,52 @@ def render(pos, w, path, width=1400, height=2000, tilt=0.18, top=-0.05, span=1.2
     shade = np.clip(rows / np.maximum(edge, 1), 0, 1)                            # lighter towards the lower edge
     band_col = (np.array([0.60, 0.43, 0.29])[None, None] * (1 - shade[..., None]) + np.array([0.71, 0.56, 0.43])[None, None] * shade[..., None])
     band_col = band_col * (1 + 0.035 * swirl[..., None])
-    out = out * (1 - 0.9 * band_a) + band_col * 0.9 * band_a
     rim = np.exp(-((rows - edge - 2 * feather) / (1.5 * feather)) ** 2)[..., None]   # bright line just under the surface
-    out = out + 0.05 * rim
-    im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
-    if labels:
-        from PIL import ImageDraw, ImageFont
-        d = ImageDraw.Draw(im)
-        try: font = ImageFont.truetype('/System/Library/Fonts/Supplemental/Georgia Italic.ttf', int(width * 0.024))
-        except OSError: font = ImageFont.load_default()
-        ink_all = taus[:5].sum(0) > 0.08
-        cols = np.where(ink_all.any(0))[0]; x_lo, x_hi = cols.min(), cols.max()
-        anchors = []
-        for k in range(1, 5):
-            t = ndi.gaussian_filter(taus[k], 5)
-            if t.max() < 0.05: continue
-            ay, ax = np.unravel_index(t.argmax(), t.shape)
-            anchors.append((k, int(ax), int(ay)))
-        gap = int(width * 0.04)
-        for left in (True, False):
-            side = sorted([a for a in anchors if (a[1] < (x_lo + x_hi) / 2) == left], key=lambda a: a[2])
-            last = -1e9
-            for k, ax, ay in side:
-                ly = max(ay, last + gap); last = ly
-                text = KINDS[k]; tw = d.textlength(text, font=font)
-                tx = max(tw + 24, x_lo - width * 0.04) if left else min(width - tw - 24, x_hi + width * 0.04)
-                col = tuple(int(c * 255) for c in hex_rgb(KIND_COLOR[k]) * 0.75)
-                d.line([(ax, ay), (tx + (8 if left else -8), ly)], fill=(70, 60, 50), width=max(1, width // 900))
-                d.ellipse([ax - 4, ay - 4, ax + 4, ay + 4], fill=col)
-                d.text((tx - 6 if left else tx + 6, ly), text, font=font, fill=(43, 29, 18), anchor='rm' if left else 'lm')
-    im.save(path)
+    for scheme in schemes:
+        if scheme == 'multi':
+            A, gain = SCHEMES[scheme]
+            # inks mix like real dyes: each one absorbs its own share of the light
+            out = bg * np.exp(-np.einsum('khw,kc->hwc', taus, A) * gain)
+        else:
+            thin, dense = (hex_rgb(c) for c in SCHEMES[scheme])
+            t = taus.sum(0)[..., None]
+            a = 1 - np.exp(-1.25 * t)                       # how much light the ink blocks
+            col = thin + (dense - thin) * np.clip((t - 0.5) / 2.0, 0, 1)
+            out = bg * (1 - a) + col * a
+        out = out * (1 - 0.9 * band_a) + band_col * 0.9 * band_a + 0.05 * rim
+        im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
+        if labels:
+            from PIL import ImageDraw, ImageFont
+            d = ImageDraw.Draw(im)
+            try: font = ImageFont.truetype('/System/Library/Fonts/Supplemental/Georgia Italic.ttf', int(width * 0.024))
+            except OSError: font = ImageFont.load_default()
+            ink_all = taus[:5].sum(0) > 0.08
+            cols = np.where(ink_all.any(0))[0]; x_lo, x_hi = cols.min(), cols.max()
+            anchors = []
+            for k in range(1, 5):
+                t = ndi.gaussian_filter(taus[k], 5)
+                if t.max() < 0.05: continue
+                ay, ax = np.unravel_index(t.argmax(), t.shape)
+                anchors.append((k, int(ax), int(ay)))
+            gap = int(width * 0.04)
+            for left in (True, False):
+                side = sorted([a for a in anchors if (a[1] < (x_lo + x_hi) / 2) == left], key=lambda a: a[2])
+                last = -1e9
+                for k, ax, ay in side:
+                    ly = max(ay, last + gap); last = ly
+                    text = KINDS[k]; tw = d.textlength(text, font=font)
+                    tx = max(tw + 24, x_lo - width * 0.04) if left else min(width - tw - 24, x_hi + width * 0.04)
+                    col = tuple(int(c * 255) for c in hex_rgb(KIND_COLOR[k]) * 0.75)
+                    d.line([(ax, ay), (tx + (8 if left else -8), ly)], fill=(70, 60, 50), width=max(1, width // 900))
+                    d.ellipse([ax - 4, ay - 4, ax + 4, ay + 4], fill=col)
+                    d.text((tx - 6 if left else tx + 6, ly), text, font=font, fill=(43, 29, 18), anchor='rm' if left else 'lm')
+        im.save(path.format(scheme=scheme))
 
 # ---------------------------------------------------------------- run
+SCH = tuple(args.schemes.split(','))
+if args.frames:
+    import os
+    for sc_ in SCH: os.makedirs(f'{args.frames}/{sc_}', exist_ok=True)
 u = [np.zeros((NX, NY, NZ)) for _ in range(3)]
 snaps = {int(s) for s in args.snap.split(',') if s}
 t0 = time.time()
@@ -233,9 +259,9 @@ for step in range(1, args.steps + 1):
         fw = args.frame_w
         for j in range(1, args.sub + 1):   # in-between frames: particles moved part of the way through this step
             f = j / args.sub
-            render(prev + f * (pos - prev) if j < args.sub else pos, w, f'{args.frames}/f{step:04d}_{j}.png',
-                   width=fw, height=round(fw * args.aspect), span=args.span)
+            render(prev + f * (pos - prev) if j < args.sub else pos, w, args.frames + '/{scheme}/' + f'f{step:04d}_{j}.png',
+                   width=fw, height=round(fw * args.aspect), span=args.span, schemes=SCH)
     if step in snaps:
-        render(pos, w, args.out.replace('.png', f'-{step}.png'), span=args.span, labels=args.labels)
-render(pos, w, args.out, width=args.width, height=round(args.width * args.aspect), span=args.span, labels=args.labels)
+        render(pos, w, args.out.replace('.png', f'-{step}-{{scheme}}.png'), span=args.span, labels=args.labels, schemes=SCH)
+render(pos, w, args.out.replace('.png', '-{scheme}.png'), width=args.width, height=round(args.width * args.aspect), span=args.span, labels=args.labels, schemes=SCH)
 print('done', time.time() - t0)
