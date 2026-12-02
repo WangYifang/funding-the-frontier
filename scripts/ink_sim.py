@@ -18,6 +18,9 @@ Usage (the current cover):
   python3 scripts/ink_sim.py out.png --clones 6 --blur 1.0 --width 2800 --span 1.2 --frames DIR --frame-w 1800 --sub 2 --schemes multi,tan,navy   (~11 min)
   python3 scripts/make_cover_video.py DIR/<scheme> public/cover/ink-cover-<scheme>.mp4   (for each scheme)
 then save out-<scheme>.png as public/cover/ink-cover-<scheme>.jpg
+Closing band image (wide, no surface):
+  python3 scripts/ink_sim.py out.png --clones 6 --blur 1.0 --width 4000 --aspect 0.36 --top 0.38 --span 0.62 --band -0.05 --band-sag 0 --gap 0
+  -> public/cover/ink-closing.jpg
 """
 import argparse, time
 import numpy as np
@@ -45,6 +48,7 @@ ap.add_argument('--labels', action='store_true')
 ap.add_argument('--clones', type=int, default=1)       # split every particle into this many (finer ink, same flow)
 ap.add_argument('--blur', type=float, default=1.6)     # splat blur in pixels at 1400 px width
 ap.add_argument('--width', type=int, default=1400)      # width of the final picture
+ap.add_argument('--top', type=float, default=-0.05)    # depth at the top edge of the picture
 ap.add_argument('--aspect', type=float, default=1.0)   # picture height / width (square keeps the surface visible on wide screens)
 ap.add_argument('--band', type=float, default=0.085)    # thickness of the surface band (fraction of height, at the sides)
 ap.add_argument('--band-sag', type=float, default=0.03)
@@ -169,13 +173,14 @@ def render(pos, w, path, width=1400, height=2000, tilt=0.18, top=-0.05, span=1.2
     sc = height / span                # top..top+span of depth is shown
     px = ((x + 0.5 - cx) * sc + width / 2); py = (ys - top) * sc
     ok = (px >= 0) & (px < width - 1) & (py >= 0) & (py < height - 1)
-    norm = (2.6e5 / n) * (width / 1400) ** 2 * (1.25 / span) ** -2   # fewer pixels -> more particles per pixel
+    we = sc * 1.2                     # width of the square cover picture (span 1.2) with the same pixel scale
+    norm = (2.6e5 / n) * (we / 1400) ** 2 * (1.25 / 1.2) ** -2   # ink per pixel depends only on the pixel scale
     taus = []
     for k in range(6):
         m = ok & (kind == k)
         flat = py[m].astype(np.int64) * width + px[m].astype(np.int64)
         img = np.bincount(flat, weights=(w * wr)[m], minlength=width * height).reshape(height, width)
-        taus.append(ndi.gaussian_filter(img, args.blur * width / 1400) * norm)
+        taus.append(ndi.gaussian_filter(img, args.blur * we / 1400) * norm)
     taus = np.stack(taus)                                   # optical depth of each ink
     # water: pale, slightly darker towards the bottom, faint horizontal light bands
     yy = np.linspace(0, 1, height)[:, None]; xx = np.linspace(0, 1, width)[None]
@@ -270,5 +275,5 @@ for step in range(1, args.steps + 1):
                    width=fw, height=round(fw * args.aspect), span=args.span, schemes=SCH)
     if step in snaps:
         render(pos, w, args.out.replace('.png', f'-{step}-{{scheme}}.png'), span=args.span, labels=args.labels, schemes=SCH)
-render(pos, w, args.out.replace('.png', '-{scheme}.png'), width=args.width, height=round(args.width * args.aspect), span=args.span, labels=args.labels, schemes=SCH)
+render(pos, w, args.out.replace('.png', '-{scheme}.png'), width=args.width, height=round(args.width * args.aspect), top=args.top, span=args.span, labels=args.labels, schemes=SCH)
 print('done', time.time() - t0)

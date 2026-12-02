@@ -330,17 +330,22 @@ function CoverVideo({ position = '50% 0%' }: { position?: string }) {
           title="Ink colour" onClick={() => setOpen((o) => !o)}>
           <span className="swatch" style={{ background: current.swatch }} />
         </button>
-        {open && (
+        {/* colour choices and the artwork credit slide out to the right when the dot is clicked */}
+        <div className="cover-switch-panel" aria-hidden={!open}>
           <div className="cover-switch-menu" role="radiogroup" aria-label="Ink colour">
             {COVER_SCHEMES.map((c) => (
-              <button key={c.id} type="button" role="radio" aria-checked={scheme === c.id}
+              <button key={c.id} type="button" role="radio" aria-checked={scheme === c.id} tabIndex={open ? 0 : -1}
                 className={scheme === c.id ? 'active' : ''} onClick={() => choose(c.id)}>
                 <span className="swatch" style={{ background: c.swatch }} />
                 {c.label}
               </button>
             ))}
           </div>
-        )}
+          <span className="cover-credit">
+            Artwork by <a href="https://hannarenedo.com/" target="_blank" rel="noopener noreferrer" tabIndex={open ? 0 : -1}>Hanna Renedo</a> and{' '}
+            <a href="https://filipinascimento.github.io/" target="_blank" rel="noopener noreferrer" tabIndex={open ? 0 : -1}>Filipi Nascimento Silva</a>
+          </span>
+        </div>
       </div>
     </>
   );
@@ -605,7 +610,7 @@ export default function App() {
       </main>
 
       <section className="closing" aria-label="Access the system">
-        <div className="closing-art"><CoverImage position="50% 68%" /></div>
+        <div className="closing-art"><img className="teaser-art cover-image" src={`${process.env.PUBLIC_URL}/cover/ink-closing.jpg`} alt="" style={{ objectPosition: '50% 45%' }} /></div>
         <div className="closing-inner">
           <h2>Every grant leaves a trail.<br />Follow it to real-world impact.</h2>
           <Button href={SYSTEM_URL} variant="solid" icon="▶">Access the system</Button>
