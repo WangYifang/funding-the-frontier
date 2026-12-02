@@ -487,11 +487,12 @@ export default function App() {
 
       <footer className="footer">
         <div className="footer-inner">
-          <div className="nsf-badge" aria-label="NSF logo placeholder">NSF</div>
+          <a href="https://www.nsf.gov/awardsearch/showAward?AWD_ID=2404035" className="nsf-logo" target="_blank" rel="noopener noreferrer">
+            <img src={`${process.env.PUBLIC_URL}/logos/nsf.png`} alt="National Science Foundation" />
+          </a>
           <p>
             This material is based upon work supported by the National Science Foundation under Grant
-            No. 2404035. Any opinions, findings, and conclusions or recommendations expressed in this material are
-            those of the author(s) and do not necessarily reflect the views of the National Science Foundation.
+            No. 2404035.
           </p>
         </div>
         <p className="copyright">© {new Date().getFullYear()} The Funding the Frontier team</p>

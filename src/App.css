@@ -155,7 +155,8 @@ a { color: var(--amber); }
 .footer { background: var(--tan); color: #fff; padding: 48px clamp(24px, 7vw, 120px) 36px; }
 .footer-inner { max-width: 1280px; margin: 0 auto; display: flex; gap: 28px; align-items: center; }
 .footer-inner p { margin: 0; font-size: 14px; line-height: 1.6; }
-.nsf-badge { flex: none; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-family: var(--brand); font-weight: 700; font-size: 20px; color: var(--tan); background: var(--cream); border: 2px dashed var(--sand-200); }
+.nsf-logo { flex: none; display: block; width: 64px; height: 64px; }
+.nsf-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .copyright { max-width: 1280px; margin: 28px auto 0; font-size: 13px; opacity: 0.85; font-style: italic; }
 
 /* ---------- Responsive ---------- */
