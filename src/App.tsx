@@ -282,13 +282,28 @@ function Teaser({ bg = false }: { bg?: boolean }) {
    =================================================================== */
 
 /* Cover: a drop of ink sinking in still water, computed by scripts/ink_sim.py (3D incompressible
-   flow + dense ink particles; the drop breaks up into ever smaller vortex rings). */
-const COVER_IMAGE = 'cover/ink-cover.jpg';
+   flow + dense ink particles; the drop breaks up into ever smaller vortex rings).
+   - static version: cover/ink-cover-static.jpg (the final state, with labels)
+   - animated version: cover/ink-cover.mp4, every step of the same run in slow motion; it plays
+     once and ends on exactly the static picture. */
+const COVER_IMAGE = 'cover/ink-cover-static.jpg';
+const COVER_VIDEO = 'cover/ink-cover.mp4';
 
 function CoverImage({ position = '50% 62%' }: { position?: string }) {
   return (
     <img className="teaser-art cover-image" src={`${process.env.PUBLIC_URL}/${COVER_IMAGE}`}
-      alt="Illustration: a drop of ink falling into water and branching into fine filaments" style={{ objectPosition: position }} />
+      alt="Illustration: a drop of ink sinking in water and branching into patents, clinical trials, policy and news" style={{ objectPosition: position }} />
+  );
+}
+
+function CoverVideo({ position = '50% 62%' }: { position?: string }) {
+  const reduce = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return <CoverImage position={position} />;
+  return (
+    <video className="teaser-art cover-image" src={`${process.env.PUBLIC_URL}/${COVER_VIDEO}`}
+      poster={`${process.env.PUBLIC_URL}/cover/ink-cover-poster.jpg`} autoPlay muted playsInline preload="auto"
+      aria-label="Animation: a drop of ink sinking in water and branching into patents, clinical trials, policy and news"
+      style={{ objectPosition: position }} />
   );
 }
 
@@ -364,7 +379,7 @@ export default function App() {
       </nav>
 
       <header id="top" className="teaser">
-        <div className="teaser-left"><CoverImage /></div>
+        <div className="teaser-left"><CoverVideo /></div>
         <div className="teaser-right">
           <div className="teaser-copy">
             <h1>Funding the Frontier</h1>

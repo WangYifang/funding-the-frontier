@@ -35,6 +35,9 @@ ap.add_argument('--het', type=float, default=0.6)     # how much the lumps diffe
 ap.add_argument('--trailw', type=float, default=0.35) # buoyancy of the trail ink
 ap.add_argument('--snap', type=str, default='')       # comma list of steps to also render
 ap.add_argument('--span', type=float, default=1.3)
+ap.add_argument('--frames', type=str, default='')      # also write animation frames to this folder
+ap.add_argument('--frame-every', type=int, default=1)
+ap.add_argument('--frame-w', type=int, default=700)
 ap.add_argument('--labels', action='store_true')       # name the four kinds of impact on the picture   # how much depth the picture shows
 args = ap.parse_args()
 
@@ -135,13 +138,13 @@ def render(pos, w, path, width=1400, height=2000, tilt=0.18, top=-0.05, span=1.2
     sc = height / span                # top..top+span of depth is shown
     px = ((x + 0.5 - cx) * sc + width / 2); py = (ys - top) * sc
     ok = (px >= 0) & (px < width - 1) & (py >= 0) & (py < height - 1)
-    norm = (2.6e5 / n) * (width / 1400) ** -2 * (1.25 / span) ** -2
+    norm = (2.6e5 / n) * (width / 1400) ** 2 * (1.25 / span) ** -2   # fewer pixels -> more particles per pixel
     taus = []
     for k in range(6):
         m = ok & (kind == k)
         img = np.zeros((height, width))
         np.add.at(img, (py[m].astype(int), px[m].astype(int)), (w * wr)[m])
-        taus.append(ndi.gaussian_filter(img, 1.6) * norm)
+        taus.append(ndi.gaussian_filter(img, 1.6 * width / 1400) * norm)
     taus = np.stack(taus)                                   # optical depth of each ink
     # water: pale, slightly darker towards the bottom, faint horizontal light bands
     yy = np.linspace(0, 1, height)[:, None]; xx = np.linspace(0, 1, width)[None]
@@ -196,6 +199,9 @@ for step in range(1, args.steps + 1):
     pos[:, 2] = np.clip(pos[:, 2], 0.0, 2.0 - 1e-6)
     if step % 25 == 0:
         print(f'step {step}  t={step*dt:.2f}  depth={np.median(pos[~is_trail,2]):.3f}  {time.time()-t0:.0f}s', flush=True)
+    if args.frames and (step % args.frame_every == 0 or step == 1):
+        fw = args.frame_w
+        render(pos, w, f'{args.frames}/f{step:04d}.png', width=fw, height=round(fw * 2000 / 1400), span=args.span)
     if step in snaps:
         render(pos, w, args.out.replace('.png', f'-{step}.png'), span=args.span, labels=args.labels)
 render(pos, w, args.out, span=args.span, labels=args.labels)
