@@ -112,7 +112,7 @@ const TALKS: Talk[] = [
     logoH: 40,
   },
   {
-    date: '2024',
+    date: 'Jul 2024',
     venue: 'ICSSI 2024, National Academy of Sciences, Washington, DC',
     logo: 'venues/icssi.svg',
     logoH: 20,
