@@ -1,0 +1,158 @@
+"""Offline simulation of a drop of ink sinking in still water, rendered as the site's cover.
+
+Physics (Boussinesq approximation):
+  * Water: incompressible Navier-Stokes on a periodic 3D grid. Velocity is carried along the
+    flow (semi-Lagrangian advection), diffused by viscosity, and projected to be divergence-free
+    with an exact spectral (FFT) pressure solve.
+  * Ink: many particles that are a little denser than water. Each step they are splatted onto
+    the grid (trilinear weights); the extra density pulls the water down there (buoyancy), and
+    the particles are then carried by the water (midpoint rule). Ink does not diffuse.
+  * The drop is made of several lumps of slightly different density (a grant's papers), which
+    is what makes the sinking vortex ring break up into smaller rings, again and again.
+  * A light trail of ink hangs from the surface down into the drop.
+
+Rendering: particles are projected onto the picture plane, accumulated as optical depth, and
+shaded with Beer-Lambert absorption in the site's ink colour over a pale water background.
+
+Usage: python3 scripts/ink_sim.py public/cover/ink-cover.png   (defaults are the settings used for the cover; ~5 min)
+"""
+import argparse, time
+import numpy as np
+from scipy import ndimage as ndi
+from PIL import Image
+
+ap = argparse.ArgumentParser()
+ap.add_argument('out')
+ap.add_argument('--n', type=int, default=96)          # grid cells across (box is n x n x 2n)
+ap.add_argument('--np', type=int, default=900_000)    # ink particles in the drop
+ap.add_argument('--steps', type=int, default=140)
+ap.add_argument('--dt', type=float, default=0.02)
+ap.add_argument('--g', type=float, default=6.0)      # buoyancy of fully inked water
+ap.add_argument('--nu', type=float, default=2e-4)
+ap.add_argument('--seed', type=int, default=7)
+ap.add_argument('--het', type=float, default=0.6)     # how much the lumps differ in weight
+ap.add_argument('--trailw', type=float, default=0.35) # buoyancy of the trail ink
+ap.add_argument('--snap', type=str, default='')       # comma list of steps to also render
+ap.add_argument('--span', type=float, default=1.3)   # how much depth the picture shows
+args = ap.parse_args()
+
+rng = np.random.default_rng(args.seed)
+NX = NY = args.n; NZ = 2 * args.n; H = 1.0 / NX
+A = 0.055                     # drop radius (box widths)
+Z0 = 0.16                     # drop centre depth at the start
+SURF = 0.012
+
+# ---------------------------------------------------------------- the drop: lumps of differing weight
+NL = 14
+lump_c = rng.normal(size=(NL, 3)); lump_c /= np.linalg.norm(lump_c, axis=1, keepdims=True)
+lump_c *= (A * 0.85 * np.cbrt(rng.uniform(0.05, 1, NL)))[:, None]
+lump_w = np.exp(rng.normal(0, args.het, NL))             # heavier lumps sink faster and peel away
+n = args.np
+p = rng.normal(size=(n, 3)); p /= np.linalg.norm(p, axis=1, keepdims=True)
+p *= (A * np.cbrt(rng.uniform(0, 1, n)))[:, None]
+d2 = ((p[:, None, :] - lump_c[None]) ** 2).sum(-1)
+own = d2.argmin(1)
+w = lump_w[own]; w /= w.mean()
+pos = np.empty((n, 3)); pos[:, 0] = p[:, 0] + 0.5; pos[:, 1] = p[:, 1] + 0.5; pos[:, 2] = p[:, 2] + Z0
+# trail of light ink from the surface into the drop
+nt = int(n * 0.08)
+zt = Z0 + A * 0.6 - (Z0 + A * 0.6 - SURF) * rng.uniform(0, 1, nt) ** 2.2
+f = np.clip((zt - SURF) / (Z0 - SURF), 0, 1.2)
+wd = 0.0022 + 0.006 * f ** 3
+tr = np.stack([rng.normal(size=nt) * wd + 0.006 * np.sin(zt * 55) * (1 - np.minimum(f, 1)) + 0.5,
+               rng.normal(size=nt) * wd + 0.5, zt], 1)
+pos = np.concatenate([pos, tr]); w = np.concatenate([w, np.full(nt, args.trailw)])
+wr = np.concatenate([np.ones(n), np.full(nt, 1.2 / args.trailw)])  # trail drawn a little stronger than its weight
+is_trail = np.zeros(len(pos), bool); is_trail[n:] = True
+# particles per cell in the drop -> a full cell has excess density 1
+n0 = n * H ** 3 / (4 / 3 * np.pi * A ** 3)
+
+# ---------------------------------------------------------------- grid helpers
+kx = np.fft.fftfreq(NX, d=H) * 2 * np.pi
+ky = np.fft.fftfreq(NY, d=H) * 2 * np.pi
+kz = np.fft.fftfreq(NZ, d=H) * 2 * np.pi
+KX, KY, KZ = np.meshgrid(kx, ky, kz, indexing='ij')
+K2 = KX ** 2 + KY ** 2 + KZ ** 2; K2[0, 0, 0] = 1.0
+visc = np.exp(-args.nu * K2 * args.dt)
+
+def project(u):
+    """Remove the divergent part of u exactly (periodic box) and apply viscous decay."""
+    U = [np.fft.fftn(c) for c in u]
+    div = KX * U[0] + KY * U[1] + KZ * U[2]
+    U = [U[0] - KX * div / K2, U[1] - KY * div / K2, U[2] - KZ * div / K2]
+    return [np.real(np.fft.ifftn(c * visc)) for c in U]
+
+def deposit(pos, w):
+    """Splat particle weights onto the grid (trilinear / cloud-in-cell)."""
+    q = pos / H - 0.5
+    i0 = np.floor(q).astype(np.int64); t = q - i0
+    grid = np.zeros(NX * NY * NZ)
+    for o in range(8):
+        ox, oy, oz = o & 1, (o >> 1) & 1, (o >> 2) & 1
+        wx = t[:, 0] if ox else 1 - t[:, 0]; wy = t[:, 1] if oy else 1 - t[:, 1]; wz = t[:, 2] if oz else 1 - t[:, 2]
+        ix = (i0[:, 0] + ox) % NX; iy = (i0[:, 1] + oy) % NY; iz = (i0[:, 2] + oz) % NZ
+        grid += np.bincount((ix * NY + iy) * NZ + iz, weights=w * wx * wy * wz, minlength=NX * NY * NZ)
+    return grid.reshape(NX, NY, NZ)
+
+def sample(u, pts):
+    """Trilinear velocity at points (periodic)."""
+    c = (pts / H - 0.5).T
+    return np.stack([ndi.map_coordinates(comp, c, order=1, mode='grid-wrap') for comp in u], 1)
+
+gx, gy, gz = np.meshgrid((np.arange(NX) + 0.5) * H, (np.arange(NY) + 0.5) * H, (np.arange(NZ) + 0.5) * H, indexing='ij')
+cells = np.stack([gx.ravel(), gy.ravel(), gz.ravel()], 1)
+
+def advect(u, dt):
+    back = cells - dt * np.stack([c.ravel() for c in u], 1)
+    back2 = cells - dt * sample(u, cells - 0.5 * dt * np.stack([c.ravel() for c in u], 1))
+    return [ndi.map_coordinates(c, (back2 / H - 0.5).T, order=1, mode='grid-wrap').reshape(c.shape) for c in u]
+
+# ---------------------------------------------------------------- render
+INK = np.array([0.50, 0.28, 0.0])   # brown of thick ink (site palette #7f4700)
+def render(pos, w, path, width=1400, height=2000, tilt=0.18, top=-0.05, span=1.25, cx=0.5):
+    # camera: look along y, slightly from above; picture shows x across and depth z down
+    x = pos[:, 0] - 0.5; y = pos[:, 1] - 0.5; z = pos[:, 2]
+    ys = z * np.cos(tilt) + y * np.sin(tilt)
+    sc = height / span                # top..top+span of depth is shown
+    px = ((x + 0.5 - cx) * sc + width / 2); py = (ys - top) * sc
+    ok = (px >= 0) & (px < width - 1) & (py >= 0) & (py < height - 1)
+    img = np.zeros((height, width))
+    np.add.at(img, (py[ok].astype(int), px[ok].astype(int)), (w * wr)[ok])
+    img = ndi.gaussian_filter(img, 1.6)
+    tau = img * (2.6e5 / n) * (width / 1400) ** -2 * (1.25 / span) ** -2
+    # water: pale, slightly warmer and darker towards the bottom, faint horizontal light bands
+    yy = np.linspace(0, 1, height)[:, None]
+    bg = np.array([0.965, 0.945, 0.925]) * (1 - 0.06 * yy[..., None]) + 0.0 * yy[..., None]
+    xx = np.linspace(0, 1, width)[None]
+    bands = 0.0035 * np.sin(yy * 230 + 1.2 * np.sin(xx * 7) + 0.6 * np.sin(xx * 17 + 2)) + 0.002 * np.sin(yy * 610 + 3 * np.sin(xx * 5))
+    bg = bg + bands[..., None]
+    # the ink-tinted surface band at the top
+    surf = np.clip(((0.0 - top) * sc + 20 - np.arange(height)) / 40, 0, 1)[:, None, None]
+    bg = bg * (1 - surf) + np.array([0.69, 0.54, 0.41]) * surf
+    # thin ink is a warm translucent tan; where it piles up it goes to deep brown
+    a = (1 - np.exp(-tau))[..., None]
+    k = np.clip((tau - 0.6) / 2.2, 0, 1)[..., None]
+    col = np.array([0.69, 0.54, 0.41]) * (1 - k) + np.array([0.22, 0.11, 0.0]) * k
+    out = bg * (1 - a) + col * a
+    Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(path)
+
+# ---------------------------------------------------------------- run
+u = [np.zeros((NX, NY, NZ)) for _ in range(3)]
+snaps = {int(s) for s in args.snap.split(',') if s}
+t0 = time.time()
+for step in range(1, args.steps + 1):
+    dt = args.dt
+    rho = deposit(pos, w) / n0
+    u = advect(u, dt)
+    u[2] = u[2] + dt * args.g * (rho - rho.mean())     # dense ink pulls the water down (+z is down)
+    u = project(u)
+    v1 = sample(u, pos); v2 = sample(u, pos + 0.5 * dt * v1)
+    pos = pos + dt * v2
+    pos[:, 0] %= 1.0; pos[:, 1] %= 1.0
+    pos[:, 2] = np.clip(pos[:, 2], 0.0, 2.0 - 1e-6)
+    if step % 25 == 0:
+        print(f'step {step}  t={step*dt:.2f}  depth={np.median(pos[~is_trail,2]):.3f}  {time.time()-t0:.0f}s', flush=True)
+    if step in snaps:
+        render(pos, w, args.out.replace('.png', f'-{step}.png'), span=args.span)
+render(pos, w, args.out, span=args.span)
+print('done', time.time() - t0)
