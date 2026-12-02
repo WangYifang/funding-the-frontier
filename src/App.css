@@ -124,8 +124,6 @@ a { color: var(--amber); }
 .video-frame { padding: 6px; background: #fff; border-radius: 20px; box-shadow: 0 30px 60px rgba(76, 46, 20, 0.22); }
 .video-frame .video-ratio { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #fff; }
 .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.heart { color: var(--tan); font-size: 0.7em; margin-left: 1px; }
-.section .footnote { margin-top: -8px; font-size: 14px; color: var(--ink-soft); }
 .talks { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--line); }
 .talks li { display: grid; grid-template-columns: 180px 110px minmax(0, 1fr); align-items: center; gap: 24px; padding: 30px 0; border-bottom: 1px solid var(--line); }
 .talk-logo { height: 44px; display: flex; align-items: center; }
