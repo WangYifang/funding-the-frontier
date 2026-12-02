@@ -425,7 +425,7 @@ export default function App() {
                 access to Dimensions for non-commercial scientometric research can be requested at{' '}
                 <a href="https://www.dimensions.ai/scientometric-research/" {...ext}>dimensions.ai/scientometric-research</a>.
                 Overton data is available from Open Policy Ltd. The de-identified data and code needed to reproduce
-                the main plots {REPO_URL ? 'are freely available below.' : 'will be released with the publication.'}
+                the main plots are freely available for download.
               </p>
               <div className="actions">
                 <Button href={REPO_URL} variant="solid" icon="⤓">Download code &amp; data</Button>
