@@ -37,6 +37,14 @@ const AFFILIATIONS: { name: string; logo?: string; url?: string }[] = [
   { name: 'Cornell University', url: 'https://www.cornell.edu' },
 ];
 
+// Who the system is for. Icons live in public/stakeholders/.
+const STAKEHOLDERS = [
+  { label: 'Funding agencies', icon: 'stakeholders/funding-agencies.png' },
+  { label: 'National policymakers', icon: 'stakeholders/policymakers.png' },
+  { label: 'University leaders', icon: 'stakeholders/university-leaders.png' },
+  { label: 'Scientists', icon: 'stakeholders/scientists.png' },
+];
+
 type MediaItem = {
   kind: string; // e.g. NEWS, MEDIA
   date: string;
@@ -350,6 +358,24 @@ export default function App() {
                 potential to support future work in the science of science. The system is publicly accessible
                 at <a href={SYSTEM_URL} {...ext}>fundingthefrontier.com</a>.
               </p>
+              <div className="audience">
+                <h3>Who it is for</h3>
+                <p>
+                  Many stakeholders are interested in understanding the impact of science funding, including
+                  funding agencies, national policymakers, university leaders, and scientists, all aiming to shape
+                  impactful research.
+                </p>
+                <ul className="audience-grid">
+                  {STAKEHOLDERS.map((a) => (
+                    <li key={a.label}>
+                      <div className="audience-icon">
+                        <img src={`${process.env.PUBLIC_URL}/${a.icon}`} alt="" loading="lazy" />
+                      </div>
+                      <span>{a.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
         </section>
